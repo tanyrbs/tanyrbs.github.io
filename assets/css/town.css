@@ -162,8 +162,9 @@ html[data-town-theme="night"] body.is-home {
 .town-map-copy #town-title {
   margin: 10px 0 6px;
   color: var(--px-ink);
-  font-size: clamp(42px, 4.6vw, 64px);
+  font-size: clamp(37px, 3.6vw, 52px);
   line-height: 0.9;
+  letter-spacing: 0.02em;
   text-shadow: none;
 }
 
@@ -240,8 +241,8 @@ html[data-town-theme="night"] body.is-home {
 
 .town-map-frame {
   position: relative;
-  width: min(100%, calc(100vh - 130px));
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   margin-left: auto;
   overflow: hidden;
   border: 3px solid var(--px-ink);
@@ -249,7 +250,11 @@ html[data-town-theme="night"] body.is-home {
   box-shadow: 8px 8px 0 var(--px-ink);
 }
 
-.town-map-layer {
+.town-map-stage {
+  min-width: 0;
+}
+
+.town-map-image {
   position: absolute;
   inset: 0;
   display: block;
@@ -258,6 +263,17 @@ html[data-town-theme="night"] body.is-home {
   object-fit: cover;
   image-rendering: pixelated;
   transition: opacity 0.18s steps(2);
+}
+
+@media (min-width: 901px) {
+  .town-map-stage .town-dialog {
+    position: static;
+    width: 100%;
+    max-width: 760px;
+    margin: 14px auto 0;
+    transform: none;
+    bottom: auto;
+  }
 }
 
 .map-night {
@@ -274,12 +290,23 @@ html[data-town-theme="night"] .map-night {
 
 .map-hotspot {
   position: absolute;
+  left: var(--dl);
+  top: var(--dt);
   z-index: 4;
   display: block;
+  width: var(--dw);
+  height: var(--dh);
   border: 0;
   background: transparent;
   text-decoration: none;
   cursor: pointer;
+}
+
+html[data-town-theme="night"] .map-hotspot {
+  left: var(--nl);
+  top: var(--nt);
+  width: var(--nw);
+  height: var(--nh);
 }
 
 .map-hotspot::after {
@@ -302,33 +329,136 @@ html[data-town-theme="night"] .map-night {
   border-color: #9fb6e8;
 }
 
-.town-map-pet {
+.map-planned-badge {
   position: absolute;
-  z-index: 3;
-  width: 4.2%;
-  height: auto;
+  z-index: 5;
+  left: var(--dl);
+  top: var(--dt);
+  display: grid;
+  width: 4%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper);
+  color: var(--px-ink);
+  font-family: var(--font-pixel);
+  font-size: clamp(6px, 0.9vw, 12px);
+  line-height: 1;
   pointer-events: none;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 3px 0 rgba(12, 18, 32, 0.35));
 }
 
-.map-pika {
-  left: 48.5%;
-  top: 58.5%;
-  animation: px-bob 2.6s steps(2) infinite;
+html[data-town-theme="night"] .map-planned-badge {
+  left: var(--nl);
+  top: var(--nt);
 }
 
-.map-char {
-  left: 53.2%;
-  top: 59.5%;
-  width: 4.1%;
-  animation: px-bob 3s steps(2) infinite;
+.map-hud {
+  position: absolute;
+  z-index: 5;
+  left: 83%;
+  top: 1.2%;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  width: 16%;
+  height: 17%;
+  padding: 1.2% 1.4%;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: 3px 3px 0 var(--px-ink);
+  pointer-events: none;
 }
 
-.town-map-frame .town-dialog {
-  bottom: 16px;
-  width: min(620px, calc(100% - 32px));
+.map-hud-kicker {
+  color: var(--px-blue);
+  font-family: var(--font-pixel);
+  font-size: clamp(5px, 0.58vw, 8px);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
 }
+
+.map-hud b {
+  font-family: var(--font-display);
+  font-size: clamp(8px, 0.9vw, 14px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.map-hud-meta {
+  color: var(--muted);
+  font-family: var(--font-pixel);
+  font-size: clamp(4.5px, 0.5vw, 7px);
+  line-height: 1.5;
+}
+
+.map-bars {
+  position: absolute;
+  z-index: 5;
+  left: 92.5%;
+  top: 82%;
+  display: grid;
+  gap: 2px;
+  width: 7%;
+  height: 17%;
+  padding: 4px;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper);
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+
+.map-bars span {
+  display: block;
+  border: 1px solid var(--px-ink);
+}
+
+.map-sign {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 2px 4px;
+  border: 2px solid #5a3a24;
+  background: #f0e0b8;
+  box-shadow: 2px 2px 0 #3a2418;
+  color: #3a2418;
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.map-sign-town {
+  left: 40.5%;
+  top: 65%;
+  width: 9%;
+  height: 9%;
+  font-size: clamp(5px, 0.6vw, 8px);
+  transform: rotate(-2deg);
+}
+
+.map-sign-lab {
+  left: 58.5%;
+  top: 86%;
+  width: 8.5%;
+  height: 8%;
+  font-size: clamp(5px, 0.55vw, 7px);
+  background: #e8d9b8;
+  transform: rotate(1deg);
+}
+
+.town-map-name small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+
 
 /* ------------------------------------------------------------
    Top bar
@@ -1571,9 +1701,17 @@ html[data-town-theme="night"] .town-road {
     font-size: 12.5px;
   }
 
+  .town-map-stage {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0 0 10px;
+    scrollbar-width: thin;
+  }
+
   .town-map-frame {
-    width: min(100%, 620px);
-    margin: 18px auto 0;
+    width: 680px;
+    max-width: none;
+    margin: 18px 0 0;
     box-shadow: 5px 5px 0 var(--px-ink);
   }
 
@@ -1581,8 +1719,11 @@ html[data-town-theme="night"] .town-road {
     width: auto;
   }
 
-  .town-map-pet {
-    width: 6.5%;
+  .town-map-hint::after {
+    content: " · 拖动地图 →";
+    color: var(--px-blue);
+    font-family: var(--font-ui);
+    letter-spacing: 0;
   }
 
   .town-road {
