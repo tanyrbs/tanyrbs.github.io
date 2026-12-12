@@ -1,20 +1,24 @@
-// Town map controller:
-// 1. Syncs day/night across the top bar toggle, sidebar mini-map, and main map.
+// Site theme controller:
+// 1. Syncs day/night across the whole site and every map surface.
 // 2. Mirrors hovered/focused/tapped building hotspots into the bottom status bar.
 // Without JS the page stays readable on the day layer and every link works natively.
 
 (() => {
+  const STORAGE_KEY = "converging-site-theme";
   const surfaces = [...document.querySelectorAll("[data-map-surface]")];
   const toggles = [...document.querySelectorAll("[data-map-toggle]")];
 
   const readTime = () => {
+    const initial = document.documentElement.dataset.theme;
+    if (initial === "day" || initial === "night") return initial;
+
     try {
-      const current = localStorage.getItem("converging-map-time");
+      const current = localStorage.getItem(STORAGE_KEY);
       if (current === "day" || current === "night") return current;
-      if (current === null) {
-        const legacy = localStorage.getItem("converging-town-theme");
-        if (legacy === "day" || legacy === "night") return legacy;
-      }
+      const mapTime = localStorage.getItem("converging-map-time");
+      if (mapTime === "day" || mapTime === "night") return mapTime;
+      const legacy = localStorage.getItem("converging-town-theme");
+      if (legacy === "day" || legacy === "night") return legacy;
     } catch {
       // Private mode: fall through to default.
     }
@@ -25,12 +29,17 @@
 
   const paintTime = () => {
     const night = time === "night";
+    document.documentElement.dataset.theme = time;
+    document.documentElement.style.colorScheme = night ? "dark" : "light";
+    const color = document.querySelector('meta[name="theme-color"]');
+    if (color) color.setAttribute("content", night ? "#0b121d" : "#eee7d7");
+
     surfaces.forEach((surface) => {
       surface.dataset.mapTime = time;
     });
     toggles.forEach((toggle) => {
       toggle.setAttribute("aria-pressed", String(night));
-      toggle.setAttribute("aria-label", night ? "切换到白天地图" : "切换到夜间地图");
+      toggle.setAttribute("aria-label", night ? "切换到白天模式" : "切换到夜间模式");
       const icon = toggle.querySelector("[data-map-icon]");
       const label = toggle.querySelector("[data-map-label]");
       if (icon) icon.textContent = night ? "☾" : "☀";
@@ -45,13 +54,20 @@
         time = time === "night" ? "day" : "night";
         paintTime();
         try {
-          localStorage.setItem("converging-map-time", time);
+          localStorage.setItem(STORAGE_KEY, time);
         } catch {
           // Private mode: toggle still works for this visit.
         }
       });
     });
   }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY || !event.newValue) return;
+    if (event.newValue !== "day" && event.newValue !== "night") return;
+    time = event.newValue;
+    paintTime();
+  });
 
   const card = document.querySelector("[data-home-map]");
   if (!card) return;

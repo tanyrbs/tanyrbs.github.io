@@ -1,0 +1,434 @@
+/* ============================================================
+   Site-wide day/night theme
+   Loaded after pixel.css. Night uses a separate midnight palette
+   instead of inverting the warm daylight theme.
+   ============================================================ */
+
+:root {
+  --theme-topbar-bg: rgba(255, 250, 240, 0.96);
+  --theme-shadow: #242833;
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #0b121d;
+  --surface: #131d2b;
+  --surface-soft: #192535;
+  --text: #e9e3d7;
+  --muted: #a8b3c2;
+  --line: #33445a;
+  --accent: #efc66b;
+  --accent-soft: #2a281f;
+  --accent-border: #6a5830;
+  --brand: #17213a;
+  --shadow: 4px 4px 0 #05090f;
+
+  --px-ink: #d8d2c5;
+  --px-ink-soft: #c5cad2;
+  --px-paper: #111a27;
+  --px-paper-2: #182335;
+  --px-blue: #8fb0ee;
+  --px-blue-deep: #6f90d0;
+  --px-gold: #f3c969;
+  --px-red: #f08a73;
+  --px-green: #7fd0ae;
+  --px-night: #070c15;
+  --px-night-2: #0e1828;
+  --px-cream: #f7ecd2;
+
+  --theme-topbar-bg: rgba(9, 15, 25, 0.94);
+  --theme-shadow: #05090f;
+}
+
+html[data-theme="night"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(196, 214, 236, 0.075) 1px, transparent 1px),
+    linear-gradient(180deg, #0d1724 0%, #090f19 100%);
+}
+
+body,
+.home-topbar,
+.site-nav,
+.profile-panel,
+.rail-panel,
+.article-surface,
+.post-card,
+.home-map-card,
+.site-footer {
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+}
+
+html[data-theme="night"] .home-topbar {
+  background: var(--theme-topbar-bg);
+  border-bottom-color: var(--line);
+}
+
+html[data-theme="night"] .home-topbar-toggle:hover,
+html[data-theme="night"] .home-topbar-map:hover,
+html[data-theme="night"] .home-topbar-map[aria-current="page"] {
+  border-color: var(--px-gold);
+  background: var(--px-paper-2);
+  color: var(--px-cream);
+}
+
+html[data-theme="night"] .home-topbar-toggle[aria-pressed="true"] {
+  border-color: var(--px-gold);
+  background: var(--px-gold);
+  color: #111927;
+}
+
+html[data-theme="night"] .home-topbar-toggle[aria-pressed="true"] .home-topbar-toggle-icon {
+  color: #111927;
+}
+
+html[data-theme="night"] .home-topbar-era,
+html[data-theme="night"] .meta-pill,
+html[data-theme="night"] .tag-list a,
+html[data-theme="night"] .item-kind {
+  border-color: var(--line);
+  background: var(--px-paper-2);
+  color: var(--muted);
+}
+
+html[data-theme="night"] .site-layout [style*="--series-base"] {
+  --series-color: color-mix(in srgb, var(--series-base) 68%, #fff) !important;
+  --series-soft: color-mix(in srgb, var(--series-base) 19%, var(--surface)) !important;
+  --series-border: color-mix(in srgb, var(--series-base) 46%, var(--line)) !important;
+}
+
+html[data-theme="night"] .brand {
+  background: #17213a;
+  border-color: #61708b;
+  box-shadow: inset 0 0 0 2px #293854, 4px 4px 0 #05090f;
+}
+
+html[data-theme="night"] .site-nav a:hover,
+html[data-theme="night"] .site-nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--px-blue) 30%, var(--px-paper));
+  color: var(--px-cream);
+}
+
+html[data-theme="night"] .site-nav a:hover::before,
+html[data-theme="night"] .site-nav a[aria-current="page"]::before,
+html[data-theme="night"] .site-nav a:hover .nav-icon,
+html[data-theme="night"] .site-nav a[aria-current="page"] .nav-icon {
+  color: var(--px-gold);
+}
+
+html[data-theme="night"] .site-search input::placeholder,
+html[data-theme="night"] .search-input::placeholder {
+  color: #91a0b3;
+}
+
+html[data-theme="night"] .profile-icon:hover,
+html[data-theme="night"] .rail-tags a:hover,
+html[data-theme="night"] .year-nav a:hover,
+html[data-theme="night"] .read-more:hover,
+html[data-theme="night"] .home-btn:hover {
+  border-color: var(--px-gold);
+  background: var(--px-gold);
+  color: #111927;
+}
+
+html[data-theme="night"] .profile-icon:hover {
+  color: #111927;
+}
+
+html[data-theme="night"] .home-btn-primary {
+  border-color: var(--px-gold);
+  background: var(--px-gold);
+  color: #111927;
+}
+
+html[data-theme="night"] .home-btn-primary:hover {
+  background: var(--px-cream);
+  color: #111927;
+}
+
+html[data-theme="night"] .site-nav,
+html[data-theme="night"] .profile-panel,
+html[data-theme="night"] .rail-panel,
+html[data-theme="night"] .page-header,
+html[data-theme="night"] .post-card,
+html[data-theme="night"] .article-surface,
+html[data-theme="night"] .term-card,
+html[data-theme="night"] .notes-series,
+html[data-theme="night"] .archive-year,
+html[data-theme="night"] .category-card,
+html[data-theme="night"] .sidebar-tabs,
+html[data-theme="night"] .lecture-article,
+html[data-theme="night"] .series-nav,
+html[data-theme="night"] .search-box,
+html[data-theme="night"] .sidebar-legend-panel,
+html[data-theme="night"] .secret-room {
+  border-color: var(--line);
+  box-shadow: 4px 4px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .post-card:hover {
+  box-shadow: 6px 6px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .series-ribbon .series-part,
+html[data-theme="night"] .article-pagination a,
+html[data-theme="night"] .read-more,
+html[data-theme="night"] .year-nav a,
+html[data-theme="night"] .secret-key-mark,
+html[data-theme="night"] .map-label,
+html[data-theme="night"] .home-btn,
+html[data-theme="night"] .home-series-card,
+html[data-theme="night"] .home-recent {
+  border-color: var(--line);
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .home-series-card {
+  border-left-color: var(--series-color, var(--px-blue));
+}
+
+html[data-theme="night"] .home-series-card:hover {
+  box-shadow: 4px 4px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .series-nav-head {
+  background: color-mix(in srgb, var(--px-blue) 32%, var(--px-paper));
+  color: var(--px-cream);
+}
+
+html[data-theme="night"] .article-header,
+html[data-theme="night"] .lecture-banner,
+html[data-theme="night"] .secret-diary-head {
+  border-bottom-color: var(--line);
+}
+
+html[data-theme="night"] .article-content,
+html[data-theme="night"] .lecture-content,
+html[data-theme="night"] .latex-note {
+  color: var(--text);
+}
+
+html[data-theme="night"] .article-content h2,
+html[data-theme="night"] .article-content h4,
+html[data-theme="night"] .latex-note h2,
+html[data-theme="night"] .latex-note h3,
+html[data-theme="night"] .latex-note h4 {
+  color: var(--text);
+}
+
+html[data-theme="night"] .article-content h3,
+html[data-theme="night"] .latex-note h3 {
+  color: var(--series-color, var(--px-gold));
+}
+
+html[data-theme="night"] .article-content th {
+  background: color-mix(in srgb, var(--px-blue) 18%, var(--px-paper));
+  color: var(--px-cream);
+  border-color: var(--line);
+}
+
+html[data-theme="night"] .article-content table,
+html[data-theme="night"] .article-content td {
+  border-color: var(--line);
+}
+
+html[data-theme="night"] .article-content tbody tr:nth-child(even) {
+  background: #162233;
+}
+
+html[data-theme="night"] .article-content :not(pre) > code {
+  border-color: var(--line);
+  background: #1b293b;
+  color: var(--px-red);
+}
+
+html[data-theme="night"] .article-content pre,
+html[data-theme="night"] .article-content .code-block {
+  border-color: var(--line);
+  border-left-color: var(--px-blue);
+  background: #0b1420 !important;
+  color: #eee7d8 !important;
+}
+
+html[data-theme="night"] .lecture-box {
+  border-color: var(--line);
+}
+
+html[data-theme="night"] .lecture-box--summary .lecture-box__title {
+  background: color-mix(in srgb, var(--series-color, var(--px-blue)) 56%, #121a26);
+  border-bottom-color: var(--series-color, var(--px-blue));
+  color: #fff7e7;
+}
+
+html[data-theme="night"] .lecture-box--definition {
+  border-color: color-mix(in srgb, var(--px-green) 54%, var(--line));
+}
+
+html[data-theme="night"] .lecture-box--definition .lecture-box__title {
+  background: #172724;
+  color: var(--px-green);
+}
+
+html[data-theme="night"] .lecture-box--remark {
+  border-color: color-mix(in srgb, var(--px-gold) 56%, var(--line));
+}
+
+html[data-theme="night"] .lecture-box--remark .lecture-box__title {
+  background: #2b2519;
+  color: var(--px-gold);
+}
+
+html[data-theme="night"] .latex-note .math-error {
+  background: #391d20;
+  color: #ffb3aa;
+}
+
+html[data-theme="night"] .search-results mark {
+  background: #594314;
+  color: var(--px-cream);
+}
+
+html[data-theme="night"] .secret-key-mark {
+  color: var(--px-gold);
+  background: #1d2531;
+}
+
+html[data-theme="night"] .site-footer {
+  border-top-color: var(--line);
+}
+
+html[data-theme="night"] ::selection {
+  background: var(--px-gold);
+  color: #111927;
+}
+
+/* Map: remove the floating frame and dissolve its edges into the page. */
+
+.home-map-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-map-card-compact .home-map-bar {
+  display: none;
+}
+
+.home-map-bar {
+  border-bottom: 0;
+  padding: 0 2px 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.home-map-heading {
+  color: var(--muted);
+}
+
+.home-map-action {
+  border-color: var(--line);
+  color: var(--accent);
+}
+
+.home-map-frame {
+  background: transparent;
+}
+
+.home-map-status {
+  border-top-color: var(--line);
+}
+
+.map-resident {
+  position: absolute;
+  z-index: 3;
+  bottom: 19%;
+  left: 48%;
+  width: 12.5%;
+  min-width: 64px;
+  max-width: 174px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.map-resident img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(10, 16, 27, 0.22));
+}
+
+.map-resident-night {
+  display: none;
+}
+
+html[data-theme="night"] .map-resident-day {
+  display: none;
+}
+
+html[data-theme="night"] .map-resident-night {
+  display: block;
+}
+
+/* The secret shrine / Charizard Valley entrance glows after dark. */
+
+.map-secret::before {
+  content: "";
+  position: absolute;
+  top: -2%;
+  left: -22%;
+  width: 144%;
+  height: 94%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 68%, rgba(255, 244, 187, 0.92) 0 8%, rgba(255, 192, 82, 0.58) 26%, rgba(255, 116, 45, 0.2) 52%, transparent 76%);
+  box-shadow: 0 0 26px 14px rgba(255, 184, 78, 0.34);
+  filter: blur(2px) saturate(1.15);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-theme="night"] .map-secret::before {
+  opacity: 1;
+  animation: shrine-glow 3.4s ease-in-out infinite;
+}
+
+@keyframes shrine-glow {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scale(0.94);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 720px) {
+  .map-resident {
+    bottom: 18%;
+    width: 15%;
+    min-width: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .home-topbar,
+  .site-nav,
+  .profile-panel,
+  .rail-panel,
+  .article-surface,
+  .post-card,
+  .home-map-card,
+  .site-footer {
+    transition: none;
+  }
+
+  html[data-theme="night"] .map-secret::before {
+    animation: none;
+  }
+}

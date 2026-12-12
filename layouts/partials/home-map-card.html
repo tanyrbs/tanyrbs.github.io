@@ -34,6 +34,11 @@
     <img class="home-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}" alt="Converging 小镇白天地图" width="2000" height="1125">
     <img class="home-map-image map-night" src="{{ "img/town/town-map-night.jpg" | relURL }}" alt="Converging 小镇夜间地图" width="2000" height="1125">
 
+    <div class="map-resident" aria-hidden="true">
+      <img class="map-resident-day" src="{{ "img/town/resident-day.png" | relURL }}" alt="" width="1024" height="1024" onerror="this.hidden=true">
+      <img class="map-resident-night" src="{{ "img/town/resident-night.png" | relURL }}" alt="" width="1024" height="1024" onerror="this.hidden=true">
+    </div>
+
     {{ range $i, $s := first 4 $series }}
       {{ $sp := index $spots $i }}
       {{ $lb := index $labels $i }}

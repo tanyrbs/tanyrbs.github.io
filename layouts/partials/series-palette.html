@@ -22,5 +22,5 @@
 {{- else -}}
   {{- $matched = dict "color" "#3d5a99" "soft" "#e8ebf5" "border" "#b9c3dd" -}}
 {{- end -}}
-{{- $attr := printf `style="--series-color:%s;--series-soft:%s;--series-border:%s;"` $matched.color $matched.soft $matched.border | safeHTMLAttr -}}
+{{- $attr := printf `style="--series-color:%s;--series-soft:%s;--series-border:%s;--series-base:%s;"` $matched.color $matched.soft $matched.border $matched.color | safeHTMLAttr -}}
 {{- return (merge $matched (dict "styleAttr" $attr)) -}}

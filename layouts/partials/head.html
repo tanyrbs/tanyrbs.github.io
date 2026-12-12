@@ -6,7 +6,25 @@
   <meta name="description" content="{{ $description }}">
   <meta name="author" content="{{ site.Params.author }}">
   <meta name="theme-color" content="#eee7d7">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      let theme = "day";
+      try {
+        theme = localStorage.getItem("converging-site-theme")
+          || localStorage.getItem("converging-map-time")
+          || localStorage.getItem("converging-town-theme")
+          || "day";
+      } catch {
+        // Private mode: keep the day theme.
+      }
+      theme = theme === "night" ? "night" : "day";
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme === "night" ? "dark" : "light";
+      const color = document.querySelector('meta[name="theme-color"]');
+      if (color) color.setAttribute("content", theme === "night" ? "#0b121d" : "#eee7d7");
+    })();
+  </script>
   {{ if eq .Layout "secret" }}<meta name="robots" content="noindex, nofollow">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{ with .OutputFormats.Get "RSS" }}
@@ -27,6 +45,8 @@
   {{ end }}
   {{ $pixelCSS := resources.Get "css/pixel.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $pixelCSS.RelPermalink }}" integrity="{{ $pixelCSS.Data.Integrity }}">
+  {{ $themeCSS := resources.Get "css/site-theme.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $themeCSS.RelPermalink }}" integrity="{{ $themeCSS.Data.Integrity }}">
   {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
   <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
   {{ if eq .Layout "secret" }}
