@@ -5,6 +5,8 @@
 {{- $plannedNames := slice -}}
 {{- range $planned -}}{{- $plannedNames = $plannedNames | append .name -}}{{- end -}}
 {{- $roadmapHref := cond $isFullMap (printf "%s#home-roadmap" site.Home.RelPermalink) "#home-roadmap" -}}
+{{- $secretURL := "secret/" | relLangURL -}}
+{{- with site.GetPage "/secret" -}}{{- $secretURL = .RelPermalink -}}{{- end -}}
 
 {{- /* Day and night maps share the exact same town geometry. */ -}}
 {{- $spots := slice
@@ -58,5 +60,9 @@
          data-cta="查看计划"
          data-href="{{ $roadmapHref }}"></a>
     {{ end }}
+
+    <a class="map-hotspot map-secret" href="{{ $secretURL }}"
+       style="--dl:13.5%;--dt:6%;--dw:9.5%;--dh:18%;--nl:13.5%;--nt:6%;--nw:9.5%;--nh:18%"
+       aria-label="角落神社"></a>
   </div>
 </section>

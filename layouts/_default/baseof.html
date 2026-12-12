@@ -2,6 +2,8 @@
 <html lang="{{ site.Language.Lang }}">
   {{ partial "head.html" . }}
   {{- $isTownView := or .IsHome (eq .Layout "map") -}}
+  {{- $isSecret := eq .Layout "secret" -}}
+  {{- $hideRail := or $isTownView $isSecret -}}
   <body id="top" class="{{ if .IsHome }}is-home{{ else }}is-page{{ end }} has-topbar">
   <a class="skip-to-content" href="#main-content">跳到正文</a>
   <header class="mobile-header">
@@ -31,7 +33,7 @@
     {{- $pageSeries = .Title -}}
   {{- end -}}
   {{- $pagePal := partial "series-palette.html" $pageSeries -}}
-  <div class="site-layout{{ if $isTownView }} is-home-layout{{ end }}{{ if eq .Layout "map" }} is-map-layout{{ end }}" {{ $pagePal.styleAttr }}>
+  <div class="site-layout{{ if $hideRail }} is-home-layout{{ end }}{{ if eq .Layout "map" }} is-map-layout{{ end }}" {{ $pagePal.styleAttr }}>
     {{ $isArticle := and (eq .Kind "page") (in (slice "blog" "notes") .Section) }}
     <aside class="site-sidebar{{ if $isArticle }} has-tabs{{ end }}" id="site-sidebar">
       <div class="sidebar-content">
@@ -40,7 +42,7 @@
           <span class="brand-description">{{ site.Params.tagline }}</span>
         </a>
         {{ partial "nav.html" . }}
-        {{ if and (not .IsHome) (not $isArticle) }}
+        {{ if and (not .IsHome) (not $isArticle) (not $isSecret) }}
           {{ partial "sidebar-town.html" . }}
         {{ end }}
         {{ if $isArticle }}
@@ -53,7 +55,7 @@
     <main class="site-main" id="main-content">
       {{ block "main" . }}{{ end }}
     </main>
-    {{ if not $isTownView }}<aside class="site-rail" aria-label="{{ i18n "siteInformation" }}">{{ partial "right-rail.html" . }}</aside>{{ end }}
+    {{ if not $hideRail }}<aside class="site-rail" aria-label="{{ i18n "siteInformation" }}">{{ partial "right-rail.html" . }}</aside>{{ end }}
     {{ partial "footer.html" . }}
   </div>
   </body>

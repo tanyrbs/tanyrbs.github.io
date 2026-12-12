@@ -13,3 +13,6 @@ latex-out/
 assets/notes/
 static/notes/
 content/notes/*/
+
+# 秘密房间明文源文件（仅本地保存，绝不提交到 Git；只提交加密后的 static/secret/vault.json）
+secret-src/

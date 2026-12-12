@@ -7,6 +7,7 @@
   <meta name="author" content="{{ site.Params.author }}">
   <meta name="theme-color" content="#eee7d7">
   <meta name="color-scheme" content="light">
+  {{ if eq .Layout "secret" }}<meta name="robots" content="noindex, nofollow">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}">
@@ -28,6 +29,10 @@
   <link rel="stylesheet" href="{{ $pixelCSS.RelPermalink }}" integrity="{{ $pixelCSS.Data.Integrity }}">
   {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
   <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
+  {{ if eq .Layout "secret" }}
+    {{ $secretJS := resources.Get "js/secret.js" | minify | fingerprint }}
+    <script src="{{ $secretJS.RelPermalink }}" integrity="{{ $secretJS.Data.Integrity }}" defer></script>
+  {{ end }}
   {{ $js := resources.Get "js/site.js" | minify | fingerprint }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
   {{ template "_internal/opengraph.html" . }}

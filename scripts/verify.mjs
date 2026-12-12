@@ -18,6 +18,7 @@ const FORBIDDEN_PREFIXES = [
   "static/notes/",
   "public/",
   "resources/_gen/",
+  "secret-src/",
 ]
 
 const failures = []
