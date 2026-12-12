@@ -172,6 +172,60 @@ body.has-topbar .site-rail {
   gap: 10px;
 }
 
+@media (min-width: 961px) {
+  body.has-topbar .site-sidebar.has-tabs {
+    height: calc(100dvh - 86px);
+  }
+
+  body.has-topbar .site-sidebar:not(.has-tabs) {
+    height: auto;
+    min-height: calc(100dvh - 86px);
+    max-height: none;
+    overflow: visible;
+  }
+
+  body.has-topbar .site-sidebar:not(.has-tabs) .sidebar-content {
+    min-height: calc(100dvh - 86px);
+  }
+
+  .site-sidebar:not(.has-tabs) .profile-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .site-sidebar:not(.has-tabs) .profile-icons {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .sidebar-content {
+    gap: 7px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-panel {
+    padding: 9px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-panel h2 {
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-list {
+    gap: 4px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-link {
+    padding-block: 5px;
+  }
+
+  body.is-page .site-sidebar:not(.has-tabs) .profile-panel {
+    padding-top: 9px;
+    padding-bottom: 11px;
+  }
+}
+
 .site-main {
   display: grid;
   min-width: 0;
@@ -377,7 +431,8 @@ body.has-topbar .site-rail {
 }
 
 .profile-icons {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 32px);
   justify-content: center;
   gap: 7px;
 }
@@ -392,7 +447,7 @@ body.has-topbar .site-rail {
   border-radius: 0;
   background: var(--px-paper);
   color: var(--px-ink);
-  box-shadow: 2px 2px 0 var(--px-ink);
+  box-shadow: none;
 }
 
 .profile-icon svg {
@@ -404,8 +459,7 @@ body.has-topbar .site-rail {
   background: var(--px-ink);
   color: var(--px-paper);
   text-decoration: none;
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--px-ink);
+  box-shadow: none;
 }
 
 /* ------------------------------------------------------------
