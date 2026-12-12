@@ -1,0 +1,182 @@
+{{- /*
+  One solid house in the town. Context:
+    series: an entry from partials/series-town.html
+    variant: 1..4, picks the silhouette
+    x: left edge in the 1440x640 scene
+*/ -}}
+{{- $s := .series -}}
+{{- $v := .variant -}}
+{{- $x := .x -}}
+{{- $count := $s.count -}}
+{{- $kicker := printf "SERIES %02d · %d POSTS" $s.index $count -}}
+{{- $text := printf "这里住着 %d 篇文章，最新一篇是《%s》。" $count $s.latest.Title -}}
+<a class="town-house" href="{{ $s.href }}"
+   aria-label="{{ $s.name }}系列，{{ $count }} 篇文章"
+   data-town-house
+   data-kicker="{{ $kicker }}"
+   data-title="{{ $s.name }}"
+   data-text="{{ $text }}"
+   data-link-label="查看系列"
+   data-link-href="{{ $s.href }}">
+  <g transform="translate({{ $x }},470)" class="house-art">
+    <g class="house-lift" style="--house-accent: {{ $s.pal.color }}">
+    <ellipse cx="105" cy="6" rx="112" ry="10" fill="#0c1220" opacity=".35"/>
+    <rect class="house-focus" x="-8" y="-262" width="226" height="268" fill="none" stroke="#ffe9a8" stroke-width="3" stroke-dasharray="7 5"/>
+
+    {{- if eq $v 1 -}}
+      {{- /* 强化学习：红屋顶的练功房 */ -}}
+      <rect x="150" y="-268" width="30" height="52" fill="#8f4a3c" stroke="#1b2230" stroke-width="3"/>
+      <rect x="146" y="-272" width="38" height="8" fill="#6f3a30" stroke="#1b2230" stroke-width="3"/>
+      <rect x="12" y="-172" width="186" height="172" fill="#e7d3a8" stroke="#1b2230" stroke-width="3"/>
+      <path d="M0 -172 L105 -246 L210 -172 Z" fill="#b5543e" stroke="#1b2230" stroke-width="3"/>
+      <path d="M24 -190 L105 -246 L186 -190" fill="none" stroke="#8f3f2f" stroke-width="3" opacity=".75"/>
+      <rect x="88" y="-146" width="34" height="42" fill="#ffcf6e" opacity=".16"/>
+      <rect x="24" y="-146" width="34" height="42" fill="#ffcf6e" opacity=".13"/>
+      <rect x="146" y="-146" width="34" height="42" fill="#ffcf6e" opacity=".13"/>
+      {{- /* upper windows */ -}}
+      <rect x="28" y="-150" width="26" height="34" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="31" y="-147" width="20" height="28" fill="#ffd978"/>
+      <rect x="39" y="-147" width="3" height="28" fill="#2a3550"/>
+      <rect x="31" y="-135" width="20" height="3" fill="#2a3550"/>
+      <rect x="91" y="-150" width="26" height="34" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="94" y="-147" width="20" height="28" fill="#ffe28c"/>
+      <rect x="102" y="-147" width="3" height="28" fill="#2a3550"/>
+      <rect x="94" y="-135" width="20" height="3" fill="#2a3550"/>
+      <rect x="154" y="-150" width="26" height="34" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="157" y="-147" width="20" height="28" fill="#ffd978"/>
+      <rect x="165" y="-147" width="3" height="28" fill="#2a3550"/>
+      <rect x="157" y="-135" width="20" height="3" fill="#2a3550"/>
+      {{- /* door and lower windows */ -}}
+      <rect x="28" y="-78" width="26" height="30" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="31" y="-75" width="20" height="24" fill="#ffd978"/>
+      <rect x="156" y="-78" width="26" height="30" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="159" y="-75" width="20" height="24" fill="#ffd978"/>
+      <rect x="80" y="-80" width="48" height="80" fill="#6f3d2c" stroke="#1b2230" stroke-width="3"/>
+      <rect x="86" y="-72" width="36" height="30" fill="#8c523d"/>
+      <rect x="99" y="-58" width="4" height="10" fill="#ffd978"/>
+      <rect x="88" y="-34" width="32" height="4" fill="#4a2a20"/>
+      <rect x="76" y="0" width="56" height="7" fill="#8b8f98" stroke="#1b2230" stroke-width="3"/>
+      <rect x="70" y="-112" width="68" height="26" fill="var(--house-accent, #2e4f8f)" stroke="#1b2230" stroke-width="3"/>
+      <text x="104" y="-94" text-anchor="middle" fill="#fff4d6" font-size="{{ if gt (strings.RuneCount $s.short) 4 }}10{{ else }}12{{ end }}" font-family="PingFang SC, Microsoft YaHei, sans-serif">{{ $s.short }}</text>
+      <rect x="146" y="-64" width="42" height="26" fill="var(--house-accent, #2e4f8f)" stroke="#fff4d6" stroke-width="2"/>
+      <text x="167" y="-45" text-anchor="middle" fill="#fff4d6" font-size="17" font-family="Silkscreen, monospace">{{ printf "%02d" $s.index }}</text>
+      <rect x="190" y="-20" width="20" height="20" fill="#b56b45" stroke="#1b2230" stroke-width="3"/>
+      <rect x="194" y="-30" width="4" height="12" fill="#4f7a4a"/>
+      <rect x="202" y="-34" width="4" height="16" fill="#4f7a4a"/>
+      <rect x="186" y="2" width="28" height="5" fill="#0c1220" opacity=".25"/>
+      <ellipse cx="104" cy="4" rx="58" ry="6" fill="#ffd978" opacity=".10"/>
+
+    {{- else if eq $v 2 -}}
+      {{- /* verl 框架解析：带门廊的绿色工坊 */ -}}
+      <rect x="10" y="-152" width="182" height="152" fill="#a8c4b5" stroke="#1b2230" stroke-width="3"/>
+      <path d="M-2 -152 L101 -222 L204 -152 Z" fill="#3d6f60" stroke="#1b2230" stroke-width="3"/>
+      <path d="M25 -169 L101 -222 L177 -169" fill="none" stroke="#2c574c" stroke-width="3" opacity=".8"/>
+      <rect x="80" y="-190" width="42" height="18" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="85" y="-186" width="32" height="10" fill="#ffe28c"/>
+      <rect x="30" y="-136" width="32" height="38" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="34" y="-132" width="24" height="30" fill="#ffd978"/>
+      <rect x="44" y="-132" width="4" height="30" fill="#2a3550"/>
+      <rect x="34" y="-120" width="24" height="4" fill="#2a3550"/>
+      <rect x="140" y="-136" width="32" height="38" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="144" y="-132" width="24" height="30" fill="#ffe28c"/>
+      <rect x="154" y="-132" width="4" height="30" fill="#2a3550"/>
+      <rect x="144" y="-120" width="24" height="4" fill="#2a3550"/>
+      <rect x="30" y="-74" width="32" height="32" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="34" y="-70" width="24" height="24" fill="#ffd978"/>
+      <rect x="78" y="-78" width="48" height="78" fill="#2f5d52" stroke="#1b2230" stroke-width="3"/>
+      <rect x="86" y="-68" width="32" height="26" fill="#3e7466"/>
+      <rect x="99" y="-54" width="4" height="8" fill="#ffd978"/>
+      <rect x="74" y="0" width="56" height="6" fill="#8b8f98" stroke="#1b2230" stroke-width="3"/>
+      <rect x="58" y="-92" width="92" height="9" fill="#2f5d52" stroke="#1b2230" stroke-width="3"/>
+      <rect x="64" y="-83" width="4" height="83" fill="#2f5d52" stroke="#1b2230" stroke-width="2"/>
+      <rect x="140" y="-83" width="4" height="83" fill="#2f5d52" stroke="#1b2230" stroke-width="2"/>
+      <rect x="68" y="-118" width="72" height="24" fill="var(--house-accent, #223a34)" stroke="#1b2230" stroke-width="3"/>
+      <text x="104" y="-100" text-anchor="middle" fill="#e8f0e8" font-size="{{ if gt (strings.RuneCount $s.short) 4 }}11{{ else }}14{{ end }}" font-family="Silkscreen, PingFang SC, Microsoft YaHei, sans-serif">{{ $s.short }}</text>
+      <rect x="146" y="-62" width="40" height="24" fill="var(--house-accent, #2e4f8f)" stroke="#fff4d6" stroke-width="2"/>
+      <text x="166" y="-44" text-anchor="middle" fill="#fff4d6" font-size="16" font-family="Silkscreen, monospace">{{ printf "%02d" $s.index }}</text>
+      <rect x="0" y="-16" width="22" height="16" fill="#4f7a4a" stroke="#1b2230" stroke-width="3"/>
+      <rect x="184" y="-18" width="24" height="18" fill="#4f7a4a" stroke="#1b2230" stroke-width="3"/>
+      <ellipse cx="104" cy="4" rx="58" ry="6" fill="#ffd978" opacity=".10"/>
+
+    {{- else if eq $v 3 -}}
+      {{- /* LLM 基础架构：带天线的高塔 */ -}}
+      <rect x="84" y="-272" width="4" height="48" fill="#7f8aa3"/>
+      <circle class="antenna-light" cx="86" cy="-274" r="5" fill="#ff7a6b"/>
+      <rect x="0" y="-224" width="190" height="16" fill="#465a86" stroke="#1b2230" stroke-width="3"/>
+      <rect x="0" y="-230" width="18" height="8" fill="#465a86" stroke="#1b2230" stroke-width="2"/>
+      <rect x="86" y="-230" width="18" height="8" fill="#465a86" stroke="#1b2230" stroke-width="2"/>
+      <rect x="172" y="-230" width="18" height="8" fill="#465a86" stroke="#1b2230" stroke-width="2"/>
+      <rect x="10" y="-208" width="170" height="208" fill="#b4c1d8" stroke="#1b2230" stroke-width="3"/>
+      <rect x="28" y="-188" width="26" height="56" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="32" y="-184" width="18" height="48" fill="#ffe28c"/>
+      <rect x="43" y="-184" width="4" height="48" fill="#2a3550"/>
+      <rect x="32" y="-164" width="18" height="4" fill="#2a3550"/>
+      <rect x="82" y="-188" width="26" height="56" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="86" y="-184" width="18" height="48" fill="#ffd978"/>
+      <rect x="97" y="-184" width="4" height="48" fill="#2a3550"/>
+      <rect x="86" y="-164" width="18" height="4" fill="#2a3550"/>
+      <rect x="136" y="-188" width="26" height="56" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="140" y="-184" width="18" height="48" fill="#ffe28c"/>
+      <rect x="151" y="-184" width="4" height="48" fill="#2a3550"/>
+      <rect x="140" y="-164" width="18" height="4" fill="#2a3550"/>
+      <rect x="28" y="-108" width="26" height="32" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="31" y="-105" width="20" height="26" fill="#ffd978"/>
+      <rect x="136" y="-108" width="26" height="32" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="139" y="-105" width="20" height="26" fill="#ffd978"/>
+      <rect x="76" y="-80" width="48" height="80" fill="#374a6e" stroke="#1b2230" stroke-width="3"/>
+      <rect x="84" y="-70" width="32" height="28" fill="#4a608c"/>
+      <rect x="97" y="-56" width="4" height="10" fill="#ffd978"/>
+      <rect x="72" y="0" width="56" height="7" fill="#8b8f98" stroke="#1b2230" stroke-width="3"/>
+      <rect x="68" y="-112" width="66" height="24" fill="var(--house-accent, #22304d)" stroke="#1b2230" stroke-width="3"/>
+      <text x="101" y="-94" text-anchor="middle" fill="#e9edf7" font-size="{{ if gt (strings.RuneCount $s.short) 4 }}11{{ else }}14{{ end }}" font-family="Silkscreen, PingFang SC, Microsoft YaHei, sans-serif">{{ $s.short }}</text>
+      <rect x="138" y="-64" width="42" height="26" fill="var(--house-accent, #2e4f8f)" stroke="#fff4d6" stroke-width="2"/>
+      <text x="159" y="-45" text-anchor="middle" fill="#fff4d6" font-size="17" font-family="Silkscreen, monospace">{{ printf "%02d" $s.index }}</text>
+      {{- /* cat on the parapet */ -}}
+      <g class="town-cat" transform="translate(30,-242)">
+        <rect x="2" y="6" width="16" height="8" fill="#d9894a"/>
+        <rect x="14" y="0" width="10" height="10" fill="#d9894a"/>
+        <rect x="14" y="-4" width="4" height="6" fill="#d9894a"/>
+        <rect x="22" y="-4" width="4" height="6" fill="#d9894a"/>
+        <rect x="17" y="3" width="2" height="2" fill="#1b2230"/>
+        <rect x="23" y="3" width="2" height="2" fill="#1b2230"/>
+        <path class="cat-tail" d="M2 8 C-6 8 -6 18 2 18" fill="none" stroke="#d9894a" stroke-width="4" stroke-linecap="square"/>
+      </g>
+      <ellipse cx="104" cy="4" rx="58" ry="6" fill="#ffd978" opacity=".08"/>
+
+    {{- else -}}
+      {{- /* 随想：小木屋 */ -}}
+      <rect x="118" y="-222" width="26" height="46" fill="#8f4a3c" stroke="#1b2230" stroke-width="3"/>
+      <rect x="114" y="-226" width="34" height="8" fill="#6f3a30" stroke="#1b2230" stroke-width="3"/>
+      <rect x="10" y="-132" width="150" height="132" fill="#e8cda4" stroke="#1b2230" stroke-width="3"/>
+      <path d="M0 -132 L85 -206 L170 -132 Z" fill="#a65a3f" stroke="#1b2230" stroke-width="3"/>
+      <path d="M22 -148 L85 -206 L148 -148" fill="none" stroke="#83432f" stroke-width="3" opacity=".75"/>
+      <rect x="24" y="-112" width="30" height="32" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="28" y="-108" width="22" height="24" fill="#ffe28c"/>
+      <rect x="38" y="-108" width="3" height="24" fill="#2a3550"/>
+      <rect x="116" y="-112" width="30" height="32" fill="#2a3550" stroke="#1b2230" stroke-width="3"/>
+      <rect x="120" y="-108" width="22" height="24" fill="#ffd978"/>
+      <rect x="130" y="-108" width="3" height="24" fill="#2a3550"/>
+      <rect x="64" y="-70" width="44" height="70" fill="#7a4b32" stroke="#1b2230" stroke-width="3"/>
+      <rect x="72" y="-60" width="28" height="22" fill="#94603f"/>
+      <rect x="83" y="-50" width="4" height="8" fill="#ffd978"/>
+      <rect x="60" y="0" width="52" height="6" fill="#8b8f98" stroke="#1b2230" stroke-width="3"/>
+      <rect x="56" y="-98" width="62" height="24" fill="var(--house-accent, #5e3a28)" stroke="#1b2230" stroke-width="3"/>
+      <text x="87" y="-80" text-anchor="middle" fill="#f7ead2" font-size="{{ if gt (strings.RuneCount $s.short) 4 }}10{{ else }}12{{ end }}" font-family="PingFang SC, Microsoft YaHei, sans-serif">{{ $s.short }}</text>
+      <rect x="116" y="-64" width="40" height="24" fill="var(--house-accent, #2e4f8f)" stroke="#fff4d6" stroke-width="2"/>
+      <text x="136" y="-46" text-anchor="middle" fill="#fff4d6" font-size="16" font-family="Silkscreen, monospace">{{ printf "%02d" $s.index }}</text>
+      <rect x="18" y="-20" width="20" height="20" fill="#b56b45" stroke="#1b2230" stroke-width="3"/>
+      <rect x="22" y="-30" width="4" height="12" fill="#4f7a4a"/>
+      <rect x="30" y="-34" width="4" height="16" fill="#4f7a4a"/>
+      <rect x="142" y="-26" width="22" height="26" fill="#b56b45" stroke="#1b2230" stroke-width="3"/>
+      <rect x="146" y="-38" width="4" height="16" fill="#4f7a4a"/>
+      <rect x="154" y="-34" width="4" height="12" fill="#4f7a4a"/>
+      <g class="sleep-z" fill="#c9d6ff" font-family="Silkscreen, monospace">
+        <text x="128" y="-238" font-size="12" opacity=".7">z</text>
+        <text x="140" y="-252" font-size="15" opacity=".55">z</text>
+        <text x="154" y="-268" font-size="19" opacity=".4">z</text>
+      </g>
+      <ellipse cx="85" cy="4" rx="52" ry="6" fill="#ffd978" opacity=".10"/>
+    {{- end -}}
+    </g>
+  </g>
+</a>

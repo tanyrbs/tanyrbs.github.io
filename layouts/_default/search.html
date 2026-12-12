@@ -1,5 +1,9 @@
 {{ define "main" }}
   <article class="article-surface search-page" data-pagefind-ignore>
+    <header class="article-header">
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p class="lecture-subtitle">{{ . }}</p>{{ end }}
+    </header>
     <div class="search-box">
       <input id="search-input" type="search" class="search-input"
              placeholder="{{ i18n "searchPlaceholder" }}" aria-label="{{ i18n "search" }}"

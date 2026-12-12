@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="{{ site.Language.Lang }}">
   {{ partial "head.html" . }}
-  <body>
+  <body id="top"{{ if .IsHome }} class="is-home"{{ else }} class="is-page"{{ end }}>
+  {{ if .IsHome }}
+    <a class="skip-to-content" href="#main-content">跳到正文</a>
+    {{ partial "town-header.html" . }}
+    <main class="town-main" id="main-content">
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "town-footer.html" . }}
+  {{ else }}
+    <a class="skip-to-content" href="#main-content">跳到正文</a>
     <header class="mobile-header">
       <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="{{ i18n "menu" }}">
         <span class="icon-bar"></span>
@@ -52,5 +61,6 @@
       </aside>
       {{ partial "footer.html" . }}
     </div>
+  {{ end }}
   </body>
 </html>

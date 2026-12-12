@@ -236,3 +236,4 @@ latex/<slug>/main.tex
 
 - [docs/latex-native-publishing.md](docs/latex-native-publishing.md)——为什么用 make4ht，lwarp / LaTeXML / Pandoc 的实测对比
 - [docs/quartz-inspired-roadmap.md](docs/quartz-inspired-roadmap.md)——Quartz 的可迁移思路分析
+- [docs/town-homepage.md](docs/town-homepage.md)——首页小镇：一个系列一座房子、白天/夜间、怎么加新系列

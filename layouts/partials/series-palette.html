@@ -8,19 +8,19 @@
   {{- end -}}
   {{- if not $matched -}}
     {{- $palette := slice
-      (dict "color" "#2c5d72" "soft" "#eaf0f3" "border" "#c5d6de")
-      (dict "color" "#356654" "soft" "#ebf2ef" "border" "#c4dad1")
-      (dict "color" "#644f72" "soft" "#f1eef4" "border" "#d5cbd9")
-      (dict "color" "#8a5a3b" "soft" "#f5efe9" "border" "#dcc9b8")
-      (dict "color" "#495e75" "soft" "#edf1f5" "border" "#c8d3de")
+      (dict "color" "#c2543f" "soft" "#f7e8e2" "border" "#e3b7a8")
+      (dict "color" "#3f7d68" "soft" "#e6f2ec" "border" "#b7d6c9")
+      (dict "color" "#4f5fa8" "soft" "#e9ebf8" "border" "#c3c8e6")
+      (dict "color" "#a9772f" "soft" "#f7efdf" "border" "#e3cda6")
       (dict "color" "#8c4a55" "soft" "#f5ecee" "border" "#dcc4c8")
+      (dict "color" "#495e75" "soft" "#edf1f5" "border" "#c8d3de")
     -}}
     {{- $ch := substr (md5 $name) 0 1 -}}
     {{- $idx := len (index (split "0123456789abcdef" $ch) 0) -}}
     {{- $matched = index $palette (mod $idx (len $palette)) -}}
   {{- end -}}
 {{- else -}}
-  {{- $matched = dict "color" "#2c5d72" "soft" "#eaf0f3" "border" "#c5d6de" -}}
+  {{- $matched = dict "color" "#3d5a99" "soft" "#e8ebf5" "border" "#b9c3dd" -}}
 {{- end -}}
 {{- $attr := printf `style="--series-color:%s;--series-soft:%s;--series-border:%s;"` $matched.color $matched.soft $matched.border | safeHTMLAttr -}}
 {{- return (merge $matched (dict "styleAttr" $attr)) -}}

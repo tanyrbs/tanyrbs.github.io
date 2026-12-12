@@ -82,3 +82,33 @@ if (tabsBox) {
     window.addEventListener("scroll", syncToc, { passive: true });
   }
 }
+
+// 文章头部的小统计：字数、公式数（客户端算，兼容 Markdown 和 LaTeX 笔记）
+const articleBody = document.querySelector(".article-content");
+const wordCountEl = document.querySelector("[data-word-count]");
+const eqCountEl = document.querySelector("[data-eq-count]");
+const eqItemEl = document.querySelector("[data-eq-item]");
+const readMinutesEl = document.querySelector("[data-read-minutes]");
+
+if (articleBody) {
+  const clone = articleBody.cloneNode(true);
+  clone.querySelectorAll("pre, code, .katex, script, style, .toc").forEach((el) => el.remove());
+  const characters = (clone.textContent || "").replace(/\s+/g, "").length;
+  const number = new Intl.NumberFormat("zh-CN");
+
+  if (wordCountEl && characters) {
+    wordCountEl.textContent = number.format(characters);
+  }
+
+  if (readMinutesEl && characters) {
+    readMinutesEl.textContent = String(Math.max(1, Math.ceil(characters / 400)));
+  }
+
+  if (eqCountEl && eqItemEl) {
+    const equations = articleBody.querySelectorAll(".katex-display, .math-block").length;
+    if (equations) {
+      eqCountEl.textContent = String(equations);
+      eqItemEl.hidden = false;
+    }
+  }
+}

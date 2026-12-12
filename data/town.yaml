@@ -1,0 +1,24 @@
+# 房子招牌上的短名字。没写的系列会自动截取前几个字。
+shortNames:
+  强化学习: "强化学习"
+  verl 框架解析: "verl"
+  LLM基础架构: "LLM"
+  随想: "随想"
+
+# 系列对应的店铺贴图（放在 static/img/town/）。
+# 没写的系列会回退到 SVG 房子。
+sprites:
+  强化学习: dojo.png
+  verl 框架解析: workshop.png
+  LLM基础架构: library.png
+  随想: cafe.png
+
+# 小镇上的空地：计划中、还没开始写的系列。
+# 增删下面的条目，首页街道上的虚线房子会自动跟着变化。
+planned:
+  - name: 分布式训练
+    note: 从数据并行、ZeRO 到 FSDP 与通信优化，想把这套东西从头讲一遍。
+  - name: 推理引擎
+    note: vLLM、SGLang 与 KV cache 的取舍，以及一次请求到底走过哪些地方。
+  - name: 论文笔记
+    note: 读过的论文、复现记录，还有一些失败的尝试。

@@ -1,68 +1,132 @@
 {{ define "main" }}
-  {{ $posts := where site.RegularPages "Section" "in" (slice "blog" "notes") }}
+  {{- $series := partial "series-town.html" . -}}
+  {{- $posts := where site.RegularPages "Section" "in" (slice "blog" "notes") -}}
+  {{- $planned := hugo.Data.town.planned | default slice -}}
+  {{- $articles := site.GetPage "/articles" -}}
+  {{- $articlesURL := cond (ne $articles nil) $articles.RelPermalink ("articles/" | relLangURL) -}}
 
-  {{ with site.Params.homeIntro }}
-    <section class="home-intro" aria-label="{{ i18n "about" }}">
-      <p>{{ . }}</p>
-    </section>
-  {{ end }}
+  <section class="town-hero" aria-labelledby="town-title">
+    <div class="town-stage-wrap" data-town>
+      <div class="town-title-card">
+        <p class="town-eyebrow"><span class="town-led" aria-hidden="true"></span> OPEN SINCE 2026</p>
+        <h1 id="town-title">CONVERGING</h1>
+        <p class="town-subtitle">still converging, writing it down</p>
+        <p class="town-statline">{{ len $series }} 个系列 · {{ len $posts }} 篇文章</p>
+      </div>
 
-  {{ $order := slice }}
-  {{ $groups := dict }}
-  {{ range $posts }}
-    {{ $key := .Params.lectureSeries | default "" }}
-    {{ if $key }}
-      {{ if not (in $order $key) }}{{ $order = $order | append $key }}{{ end }}
-      {{ $existing := index $groups $key | default slice }}
-      {{ $groups = merge $groups (dict $key ($existing | append .)) }}
-    {{ end }}
-  {{ end }}
+      <div class="town-stage" data-town-stage>
+        {{ partial "town-scene.html" (dict "series" $series "planned" $planned) }}
+      </div>
 
-  {{ $preferred := site.Params.seriesOrder | default slice }}
-  {{ $series := slice }}
-  {{ range $preferred }}{{ if index $groups . }}{{ $series = $series | append . }}{{ end }}{{ end }}
-  {{ $rest := slice }}
-  {{ range $order }}{{ if not (in $series .) }}{{ $rest = $rest | append . }}{{ end }}{{ end }}
-  {{ $series = $series | append (sort $rest) }}
+      <button class="town-arrow town-arrow-prev" type="button" data-town-prev aria-label="向左看街道" hidden>◀</button>
+      <button class="town-arrow town-arrow-next" type="button" data-town-next aria-label="向右看街道" hidden>▶</button>
 
-  {{ with $series }}
-    <section class="series-strip" aria-label="{{ i18n "categories" }}">
-      {{ range . }}
-        {{ $name := . }}
-        {{ $items := index $groups $name }}
-        {{ $pal := partial "series-palette.html" $name }}
-        {{ $href := (site.GetPage "/articles").RelPermalink | default ("articles/" | relLangURL) }}
-        {{ range site.Taxonomies.categories }}
-          {{ if eq .Page.LinkTitle $name }}
-            {{ $href = .Page.RelPermalink }}
-          {{ end }}
-        {{ end }}
-        <a class="series-tile" href="{{ $href }}" {{ $pal.styleAttr }}>
-          <span class="series-tile-title">{{ $name }}</span>
-          <span class="series-tile-count">{{ i18n "postCount" (len $items) }}</span>
+      <p class="town-scene-hint">
+        <span class="town-blink" aria-hidden="true">●</span>
+        <span data-town-phase>DAY</span> · {{ len $series }} SERIES · {{ len $posts }} POSTS
+        <span class="town-swipe-hint" aria-hidden="true">← 拖动街道 · 点按房子 →</span>
+      </p>
+
+      <div class="town-dialog" data-town-dialog aria-live="polite">
+        <div class="town-dialog-main">
+          <p class="town-dialog-kicker" data-town-kicker>CONVERGING TOWN</p>
+          <h2 class="town-dialog-title" data-town-title>欢迎来到小镇</h2>
+          <p class="town-dialog-text" data-town-text>亮着灯的房子，每座住着一个系列。把光标移到房子上，或者点按看看。</p>
+        </div>
+        <a class="town-dialog-link" data-town-link href="{{ $articlesURL }}">浏览全部文章 <span aria-hidden="true">→</span></a>
+        <span class="town-dialog-arrow" aria-hidden="true">▼</span>
+        <button class="town-dialog-close" type="button" data-town-close aria-label="关闭">×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="town-road" aria-label="小镇外的小路">
+    <img src="{{ "img/town/day-road.jpg" | relURL }}" alt="一条穿过田野的像素风小路" width="1600" height="686" loading="lazy">
+    <div class="town-road-caption">
+      <span>THE ROAD IN</span>
+      <b>沿着这条路，走进小镇</b>
+    </div>
+  </section>
+
+  <section class="town-index" id="town-index" aria-labelledby="town-index-title">
+    <header class="town-section-head">
+      <p class="town-section-kicker">TOWN INDEX</p>
+      <h2 id="town-index-title">街上住着谁</h2>
+      <p>每座亮灯的房子是一个系列，推门进去就是这个系列的全部文章。</p>
+    </header>
+
+    <div class="town-series-grid">
+      {{ range $series }}
+        {{ $summary := .latest.Params.summary | default .latest.Description | default (.latest.Summary | plainify) }}
+        <a class="town-series-card" href="{{ .href }}" {{ .pal.styleAttr }}>
+          <span class="town-series-top">
+            <span class="town-series-num">{{ printf "%02d" .index }}</span>
+            <span class="town-series-count">{{ .count }} 篇</span>
+          </span>
+          <span class="town-series-name">{{ .name }}</span>
+          <span class="town-series-latest">最新：{{ .latest.Title }}</span>
+          {{ with $summary }}<span class="town-series-summary">{{ . | truncate 88 }}</span>{{ end }}
+          <span class="town-series-go">进入房子 <span aria-hidden="true">→</span></span>
         </a>
       {{ end }}
-    </section>
-  {{ end }}
+    </div>
 
-  <section class="post-list" aria-label="{{ i18n "articles" }}">
-    {{ range first 8 ($posts.ByDate.Reverse) }}
-      {{ $cardSeries := .Params.lectureSeries | default "" }}
-      {{ if not $cardSeries }}
-        {{ with (.GetTerms "categories") }}{{ $cardSeries = (index . 0).LinkTitle }}{{ end }}
-      {{ end }}
-      {{ $cardPal := partial "series-palette.html" $cardSeries }}
-      <article class="post-card" {{ $cardPal.styleAttr }}>
-        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-        {{ partial "post-meta.html" . }}
-        {{ $summary := .Params.summary | default .Description | default (.Summary | plainify) }}
-        {{ with $summary }}<p class="post-summary">{{ . }}</p>{{ end }}
-        <div class="post-card-footer">
-          <a class="read-more" href="{{ .RelPermalink }}">{{ i18n "readMore" }} <span aria-hidden="true">&rarr;</span></a>
+    {{ with $planned }}
+      <div class="town-plots">
+        <p class="town-plots-label">PLANNED PLOTS · 还空着的宅基地</p>
+        <div class="town-plots-grid">
+          {{ range $i, $p := . }}
+            <div class="town-plot" id="planned-{{ add $i 1 }}">
+              <span class="town-plot-mark" aria-hidden="true">?</span>
+              <b>{{ $p.name }}</b>
+              <p>{{ $p.note }}</p>
+            </div>
+          {{ end }}
         </div>
-      </article>
-    {{ else }}
-      <p class="empty-state">{{ i18n "noPosts" }}</p>
+      </div>
     {{ end }}
+  </section>
+
+  <section class="town-latest" aria-labelledby="town-latest-title">
+    <header class="town-section-head">
+      <p class="town-section-kicker">LATEST MAIL</p>
+      <h2 id="town-latest-title">最近投递</h2>
+      <p>镇上最新送到的几封信。</p>
+    </header>
+    <ol class="town-letters">
+      {{ range first 4 ($posts.ByDate.Reverse) }}
+        {{ $sname := .Params.lectureSeries | default "" }}
+        {{ if not $sname }}{{ with (.GetTerms "categories") }}{{ $sname = (index . 0).LinkTitle }}{{ end }}{{ end }}
+        {{ $pal := partial "series-palette.html" $sname }}
+        <li {{ $pal.styleAttr }}>
+          <span class="town-letter-meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+            <span class="town-letter-series">{{ $sname }}</span>
+          </span>
+          <a class="town-letter-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{ with .Params.summary | default .Description }}
+            <span class="town-letter-summary">{{ . | truncate 100 }}</span>
+          {{ end }}
+        </li>
+      {{ end }}
+    </ol>
+    <a class="town-more" href="{{ $articlesURL }}">查看全部文章 <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="town-about" aria-labelledby="town-about-title">
+    <div class="town-about-card">
+      <img class="town-about-avatar" src="{{ site.Params.avatar | relURL }}" width="96" height="96" alt="{{ site.Params.author }}" onerror="this.onerror=null;this.src='{{ "img/avatar.JPG" | relURL }}'">
+      <div class="town-about-body">
+        <p class="town-section-kicker">THE RESIDENT</p>
+        <h2 id="town-about-title">{{ site.Params.author }}</h2>
+        <p>{{ site.Params.homeIntro }}</p>
+        <p class="town-about-links">
+          <span>{{ site.Params.affiliation }}</span>
+          <span>{{ site.Params.affiliationSecondary }}</span>
+          <a href="{{ site.Params.github }}" rel="me">GitHub</a>
+          <a href="mailto:{{ site.Params.email }}">Email</a>
+        </p>
+      </div>
+    </div>
   </section>
 {{ end }}

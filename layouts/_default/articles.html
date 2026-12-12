@@ -1,4 +1,9 @@
 {{ define "main" }}
+  <header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </header>
+
   {{ $pages := where site.RegularPages "Section" "in" (slice "blog" "notes") }}
   {{ $order := slice }}
   {{ $groups := dict }}

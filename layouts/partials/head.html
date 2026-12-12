@@ -5,13 +5,27 @@
   {{ $title := cond .IsHome site.Title (printf "%s | %s" .Title site.Title) }}
   <meta name="description" content="{{ $description }}">
   <meta name="author" content="{{ site.Params.author }}">
-  <meta name="theme-color" content="#1e232a">
+  <meta name="theme-color" content="{{ if .IsHome }}#86ccef{{ else }}#eee7d7{{ end }}">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="{{ .Permalink }}">
   {{ with .OutputFormats.Get "RSS" }}
     <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}">
   {{ end }}
   <link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
+  <link rel="preload" href="{{ "fonts/silkscreen-400-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ "fonts/pixelify-sans-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      var townTheme = localStorage.getItem("converging-town-theme");
+      if (townTheme === "night" || townTheme === "day") {
+        document.documentElement.dataset.townTheme = townTheme;
+      }
+      var townMeta = document.querySelector('meta[name="theme-color"]');
+      if (townMeta && townTheme === "night") {
+        townMeta.setAttribute("content", "#0a1225");
+      }
+    } catch (e) {}
+  </script>
   {{ $css := resources.Get "css/main.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
   {{ if eq .Params.articleStyle "lecture" }}
@@ -21,6 +35,14 @@
   {{ if .Params.latex }}
     {{ $noteCSS := resources.Get "css/latex-note.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ $noteCSS.RelPermalink }}" integrity="{{ $noteCSS.Data.Integrity }}">
+  {{ end }}
+  {{ $pixelCSS := resources.Get "css/pixel.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $pixelCSS.RelPermalink }}" integrity="{{ $pixelCSS.Data.Integrity }}">
+  {{ if .IsHome }}
+    {{ $townCSS := resources.Get "css/town.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $townCSS.RelPermalink }}" integrity="{{ $townCSS.Data.Integrity }}">
+    {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
+    <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
   {{ end }}
   {{ $js := resources.Get "js/site.js" | minify | fingerprint }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

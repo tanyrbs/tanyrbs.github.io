@@ -11,7 +11,7 @@ locale = "zh-CN"
 
 [params]
   # /articles/ 里系列框的显示顺序；没列出的系列按名字排在后面
-  seriesOrder = ["强化学习", "verl 框架解析", "LLM基础架构"]
+  seriesOrder = ["强化学习", "verl 框架解析", "LLM基础架构", "随想"]
   homeIntro = "记录强化学习、分布式训练框架与大模型基础架构的推导与思考。"
   description = "THT，cuhk_sz，ecust"
   author = "THT"
@@ -21,29 +21,35 @@ locale = "zh-CN"
   affiliationSecondary = "ecust"
   email = "226010319@link.cuhk.edu.cn"
   github = "https://github.com/tanyrbs"
-  avatar = "/img/avatar.JPG"
-  images = ["/img/avatar.JPG"]
+  avatar = "/img/avatar-hero.png"
+  images = ["/img/avatar-hero.png"]
   dateFormat = "2006-01-02"
   showReadingTime = true
   showToc = true
 
   [[params.seriesColors]]
     name = "强化学习"
-    color = "#2c5d72"
-    soft = "#eaf0f3"
-    border = "#c5d6de"
+    color = "#c2543f"
+    soft = "#f7e8e2"
+    border = "#e3b7a8"
 
   [[params.seriesColors]]
     name = "verl 框架解析"
-    color = "#356654"
-    soft = "#ebf2ef"
-    border = "#c4dad1"
+    color = "#3f7d68"
+    soft = "#e6f2ec"
+    border = "#b7d6c9"
 
   [[params.seriesColors]]
     name = "LLM基础架构"
-    color = "#644f72"
-    soft = "#f1eef4"
-    border = "#d5cbd9"
+    color = "#4f5fa8"
+    soft = "#e9ebf8"
+    border = "#c3c8e6"
+
+  [[params.seriesColors]]
+    name = "随想"
+    color = "#a9772f"
+    soft = "#f7efdf"
+    border = "#e3cda6"
 
   [params.giscus]
     enabled = false

@@ -1,0 +1,70 @@
+{{- /*
+  Build the town's series list.
+
+  One house = one series. Every entry carries everything the homepage scene and
+  the article header need: posts in reading order, the latest post, the palette,
+  the category URL, and a stable 1-based index.
+*/ -}}
+{{- $posts := where site.RegularPages "Section" "in" (slice "blog" "notes") -}}
+
+{{- $order := slice -}}
+{{- $groups := dict -}}
+{{- range $posts -}}
+  {{- $name := .Params.lectureSeries | default "" -}}
+  {{- if not $name -}}
+    {{- with (.GetTerms "categories") -}}{{- $name = (index . 0).LinkTitle -}}{{- end -}}
+  {{- end -}}
+  {{- if not $name -}}{{- $name = "未分类" -}}{{- end -}}
+  {{- if not (in $order $name) -}}{{- $order = $order | append $name -}}{{- end -}}
+  {{- $existing := index $groups $name | default slice -}}
+  {{- $groups = merge $groups (dict $name ($existing | append .)) -}}
+{{- end -}}
+
+{{- $preferred := site.Params.seriesOrder | default slice -}}
+{{- $names := slice -}}
+{{- range $preferred -}}
+  {{- if index $groups . -}}{{- $names = $names | append . -}}{{- end -}}
+{{- end -}}
+{{- $rest := slice -}}
+{{- range $order -}}
+  {{- if not (in $names .) -}}{{- $rest = $rest | append . -}}{{- end -}}
+{{- end -}}
+{{- $names = $names | append (sort $rest) -}}
+
+{{- $out := slice -}}
+{{- range $i, $name := $names -}}
+  {{- $items := index $groups $name -}}
+  {{- $sorted := sort $items "Date" "asc" -}}
+  {{- $allNumbered := true -}}
+  {{- range $sorted -}}{{- if not .Params.lectureNumber -}}{{- $allNumbered = false -}}{{- end -}}{{- end -}}
+  {{- if $allNumbered -}}{{- $sorted = sort $items "Params.lectureNumber" "asc" -}}{{- end -}}
+  {{- $pal := partial "series-palette.html" $name -}}
+  {{- $href := "categories/" | relLangURL -}}
+  {{- range site.Taxonomies.categories -}}
+    {{- if eq .Page.LinkTitle $name -}}{{- $href = .Page.RelPermalink -}}{{- end -}}
+  {{- end -}}
+  {{- $latest := index (sort $items "Date" "desc") 0 -}}
+  {{- $short := $name | truncate 5 "" -}}
+  {{- $sprite := "" -}}
+  {{- with hugo.Data.town -}}
+    {{- with .shortNames -}}
+      {{- with index . $name -}}{{- $short = . -}}{{- end -}}
+    {{- end -}}
+    {{- with .sprites -}}
+      {{- with index . $name -}}{{- $sprite = . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $out = $out | append (dict
+    "name" $name
+    "short" $short
+    "sprite" $sprite
+    "posts" $sorted
+    "count" (len $sorted)
+    "pal" $pal
+    "href" $href
+    "latest" $latest
+    "index" (add $i 1)
+    "numbered" $allNumbered
+  ) -}}
+{{- end -}}
+{{- return $out -}}

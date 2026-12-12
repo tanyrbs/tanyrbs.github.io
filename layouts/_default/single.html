@@ -3,11 +3,35 @@
   {{ $latex := .Params.latex }}
   {{ $isNote := eq .Section "notes" }}
   {{ $slug := .Params.slug | default .File.ContentBaseName }}
+
+  {{- /* Series position: which house this post belongs to, and where it sits. */ -}}
+  {{- $seriesName := .Params.lectureSeries | default "" -}}
+  {{- if not $seriesName -}}
+    {{- with (.GetTerms "categories") -}}{{- $seriesName = (index . 0).LinkTitle -}}{{- end -}}
+  {{- end -}}
+  {{- $seriesInfo := false -}}
+  {{- $seriesPos := 0 -}}
+  {{- if $seriesName -}}
+    {{- $allSeries := partial "series-town.html" . -}}
+    {{- range $allSeries -}}
+      {{- if eq .name $seriesName -}}{{- $seriesInfo = . -}}{{- end -}}
+    {{- end -}}
+    {{- if $seriesInfo -}}
+      {{- range $i, $p := $seriesInfo.posts -}}
+        {{- if eq $p.RelPermalink $.RelPermalink -}}{{- $seriesPos = add $i 1 -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
   <article class="article-surface{{ if $lecture }} lecture-article{{ end }}" data-pagefind-body>
     <header class="article-header{{ if $lecture }} lecture-banner{{ end }}">
-      {{ if and $lecture .Params.lectureSeries }}
-        <div class="lecture-kicker">
-          <span>{{ .Params.lectureSeries }}</span>
+      {{ if $seriesInfo }}
+        <div class="series-ribbon">
+          <a class="series-name" href="{{ $seriesInfo.href }}">{{ $seriesInfo.name }}</a>
+          <span class="series-part" aria-label="系列第 {{ $seriesPos }} 篇，共 {{ $seriesInfo.count }} 篇">第 <b>{{ $seriesPos }}</b> / {{ $seriesInfo.count }} 篇</span>
+          <span class="series-meter" aria-hidden="true">
+            {{ range seq 1 $seriesInfo.count }}<i{{ if le . $seriesPos }} class="on"{{ end }}></i>{{ end }}
+          </span>
         </div>
       {{ end }}
       <h1>{{ .Title }}</h1>
@@ -16,6 +40,12 @@
       {{ end }}
       {{ if or (eq .Section "blog") $isNote }}
         {{ partial "post-meta.html" . }}
+        <div class="meta-figures">
+          <span><b data-word-count>—</b> 字</span>
+          <span data-eq-item hidden><b data-eq-count>0</b> 个公式</span>
+          {{ if $latex }}<span><b data-read-minutes>—</b> 分钟</span>{{ end }}
+          <span>中文</span>
+        </div>
       {{ end }}
     </header>
 
@@ -56,6 +86,30 @@
       {{ partial "comments.html" . }}
     {{ end }}
   </article>
+
+  {{ if $seriesInfo }}
+    <nav class="series-nav" aria-label="系列导航">
+      <div class="series-nav-head">
+        <span>系列 · {{ $seriesInfo.name }}</span>
+        <span>第 <b>{{ $seriesPos }}</b> / {{ $seriesInfo.count }} 篇</span>
+      </div>
+      <div class="series-nav-body">
+        {{ if gt $seriesPos 1 }}
+          {{ $prev := index $seriesInfo.posts (sub $seriesPos 2) }}
+          <a class="series-prev" href="{{ $prev.RelPermalink }}"><small>← 上一篇</small>{{ $prev.LinkTitle }}</a>
+        {{ else }}
+          <span class="series-empty">这是系列的第一篇</span>
+        {{ end }}
+        <div class="series-index"><a href="{{ $seriesInfo.href }}">系列目录</a></div>
+        {{ if lt $seriesPos $seriesInfo.count }}
+          {{ $next := index $seriesInfo.posts $seriesPos }}
+          <a class="series-next" href="{{ $next.RelPermalink }}"><small>下一篇 →</small>{{ $next.LinkTitle }}</a>
+        {{ else }}
+          <span class="series-empty series-next">这是系列的最新一篇</span>
+        {{ end }}
+      </div>
+    </nav>
+  {{ end }}
 
   {{ if or (eq .Section "blog") $isNote }}
     {{ $all := (where site.RegularPages "Section" "in" (slice "blog" "notes")).ByDate.Reverse }}

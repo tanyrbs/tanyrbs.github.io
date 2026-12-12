@@ -1,0 +1,57 @@
+{{- /*
+  A dashed blueprint house for a planned series. Context:
+    item: one entry from data/town.yaml
+    x, variant, index
+*/ -}}
+{{- $p := .item -}}
+{{- $v := .variant -}}
+{{- $x := .x -}}
+{{- $i := .index -}}
+<a class="town-house town-house-planned" href="#planned-{{ $i }}"
+   aria-label="计划中的系列：{{ $p.name }}。{{ $p.note }}"
+   data-town-house
+   data-kicker="PLANNED PLOT · COMING SOON"
+   data-title="{{ $p.name }}"
+   data-text="{{ $p.note }}"
+   data-link-label="看看小镇索引"
+   data-link-href="#town-index">
+  <g transform="translate({{ $x }},470)" class="house-art">
+    <g class="house-lift">
+    <rect class="house-focus" x="-8" y="-232" width="186" height="240" fill="none" stroke="#ffe9a8" stroke-width="3" stroke-dasharray="7 5"/>
+    <rect x="-10" y="-2" width="180" height="4" fill="var(--town-planned)" opacity=".35"/>
+    <g class="planned-lines" fill="var(--town-planned-fill)" stroke="var(--town-planned)" stroke-width="2.5" stroke-dasharray="7 6">
+      {{- if eq $v 1 -}}
+        <path d="M0 -148 L80 -212 L160 -148 Z"/>
+        <rect x="10" y="-148" width="140" height="148"/>
+        <rect x="62" y="-70" width="36" height="70"/>
+        <rect x="26" y="-120" width="24" height="28"/>
+        <rect x="110" y="-120" width="24" height="28"/>
+      {{- else if eq $v 2 -}}
+        <rect x="18" y="-196" width="104" height="196"/>
+        <path d="M8 -196 L70 -236 L132 -196 Z"/>
+        <rect x="48" y="-80" width="34" height="80"/>
+        <rect x="32" y="-170" width="22" height="40"/>
+        <rect x="84" y="-170" width="22" height="40"/>
+        <rect x="32" y="-112" width="22" height="24"/>
+        <rect x="84" y="-112" width="22" height="24"/>
+      {{- else -}}
+        <path d="M0 -132 L76 -200 L152 -132 Z"/>
+        <rect x="10" y="-132" width="132" height="132"/>
+        <rect x="58" y="-66" width="34" height="66"/>
+        <rect x="24" y="-112" width="22" height="26"/>
+        <rect x="106" y="-112" width="22" height="26"/>
+      {{- end -}}
+    </g>
+    <g class="planned-sign">
+      <rect x="54" y="-38" width="46" height="26" fill="var(--town-planned-fill)" stroke="var(--town-planned)" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="77" y="-19" text-anchor="middle" fill="var(--town-planned-text)" font-size="17" font-family="Silkscreen, monospace">?</text>
+    </g>
+    <text x="77" y="-246" text-anchor="middle" fill="var(--town-planned)" font-size="10" font-family="Silkscreen, monospace" letter-spacing="1">PLANNED</text>
+    <text x="77" y="26" text-anchor="middle" fill="var(--town-planned-text)" font-size="11" font-family="PingFang SC, Microsoft YaHei, sans-serif">{{ $p.name }}</text>
+    <g class="planned-fireflies" fill="#ffe9a8">
+      <rect x="16" y="-64" width="3" height="3" opacity=".7"/>
+      <rect x="138" y="-92" width="3" height="3" opacity=".5"/>
+    </g>
+    </g>
+  </g>
+</a>
