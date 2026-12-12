@@ -31,7 +31,6 @@
         {{ range $items }}
           <li>
             <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            {{ if eq .Section "blog" }}<span class="item-kind">短文</span>{{ end }}
             {{ with .Params.description }}<span class="notes-series-desc"> — {{ . }}</span>{{ end }}
           </li>
         {{ end }}
@@ -46,7 +45,6 @@
         {{ range .ByDate.Reverse }}
           <li>
             <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            {{ if eq .Section "blog" }}<span class="item-kind">短文</span>{{ end }}
             {{ with .Params.description }}<span class="notes-series-desc"> — {{ . }}</span>{{ end }}
           </li>
         {{ end }}

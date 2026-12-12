@@ -1,204 +1,151 @@
-// Front page: turn the houses into a little game menu.
-// The dialog is a normal DOM node, so it stays readable when JS is off.
+// Front page: switch the map between day and night, and mirror the hovered
+// building into the single-line status bar under the map. Without JS the page
+// keeps the day layer and every hotspot is still a plain link.
 
 (() => {
-  // ------------------------------------------------------------
-  // Day / night. Day is the default; the choice is remembered.
-  // ------------------------------------------------------------
-  const root = document.documentElement;
-  const themeToggle = document.querySelector("[data-theme-toggle]");
-  const themeIcon = document.querySelector("[data-theme-icon]");
-  const themeLabel = document.querySelector("[data-theme-label]");
-  const phase = document.querySelector("[data-town-phase]");
+  const card = document.querySelector("[data-home-map]");
+  if (!card) return;
 
-  const readTheme = () => {
+  const frame = card.querySelector(".home-map-frame");
+  const toggle = card.querySelector("[data-map-toggle]");
+  const toggleIcon = card.querySelector("[data-map-icon]");
+  const toggleLabel = card.querySelector("[data-map-label]");
+
+  // ------------------------------------------------------------
+  // Day / night. Only the map layer changes; the paper shell stays.
+  // ------------------------------------------------------------
+  const readTime = () => {
     try {
-      return localStorage.getItem("converging-town-theme");
+      const current = localStorage.getItem("converging-map-time");
+      if (current === "day" || current === "night") return current;
+      if (current === null) {
+        const legacy = localStorage.getItem("converging-town-theme");
+        if (legacy === "day" || legacy === "night") return legacy;
+      }
     } catch {
-      return null;
+      // Private mode: fall through to the default.
     }
+    return "day";
   };
 
-  const paintTheme = () => {
-    const night = root.dataset.townTheme === "night";
-    if (themeIcon) themeIcon.textContent = night ? "☾" : "☀";
-    if (themeLabel) themeLabel.textContent = night ? "夜间" : "白天";
-    if (phase) phase.textContent = night ? "NIGHT" : "DAY";
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", night ? "#0a1225" : "#eee7d7");
-    if (themeToggle) {
-      themeToggle.setAttribute("aria-pressed", String(night));
-      themeToggle.setAttribute("aria-label", night ? "切换到白天" : "切换到夜间");
-    }
+  let time = readTime();
+
+  const paintTime = () => {
+    card.dataset.mapTime = time;
+    if (toggle) toggle.setAttribute("aria-pressed", String(time === "night"));
+    if (toggleIcon) toggleIcon.textContent = time === "night" ? "☾" : "☀";
+    if (toggleLabel) toggleLabel.textContent = time === "night" ? "夜间" : "白天";
   };
 
-  const savedTheme = readTheme();
-  if (savedTheme === "day" || savedTheme === "night") {
-    root.dataset.townTheme = savedTheme;
-  }
-  paintTheme();
+  paintTime();
 
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const next = root.dataset.townTheme === "night" ? "day" : "night";
-      root.dataset.townTheme = next;
-      paintTheme();
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      time = time === "night" ? "day" : "night";
+      paintTime();
       try {
-        localStorage.setItem("converging-town-theme", next);
+        localStorage.setItem("converging-map-time", time);
       } catch {
         // Private mode: the toggle still works for this visit.
       }
     });
   }
 
-  const town = document.querySelector("[data-town]");
-  if (!town) return;
-
-  const dialog = town.querySelector("[data-town-dialog]");
-  const kicker = town.querySelector("[data-town-kicker]");
-  const title = town.querySelector("[data-town-title]");
-  const text = town.querySelector("[data-town-text]");
-  const link = town.querySelector("[data-town-link]");
-  const closeButton = town.querySelector("[data-town-close]");
-  const houses = [...town.querySelectorAll("[data-town-house]")];
-  const sheet = window.matchMedia("(max-width: 900px)");
-  if (!dialog || !kicker || !title || !text || !link || !houses.length) return;
+  // ------------------------------------------------------------
+  // Status bar. Hover, focus, or the first tap on a hotspot previews
+  // the series; leaving the map restores the default copy.
+  // ------------------------------------------------------------
+  const statusTitle = card.querySelector("[data-map-title]");
+  const statusDetail = card.querySelector("[data-map-detail]");
+  const statusLink = card.querySelector("[data-map-link]");
+  const statusCta = card.querySelector("[data-map-cta]");
+  if (!statusTitle || !statusDetail || !statusLink || !statusCta) return;
 
   const initial = {
-    kicker: kicker.textContent,
-    title: title.textContent,
-    text: text.textContent,
-    label: link.textContent,
-    href: link.getAttribute("href"),
+    title: statusTitle.textContent,
+    detail: statusDetail.textContent,
+    cta: statusCta.textContent,
+    href: statusLink.getAttribute("href"),
   };
+
+  const spots = [...card.querySelectorAll("[data-map-spot]")];
+  if (!spots.length) return;
 
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   let selected = null;
 
-  const paint = (house) => {
-    if (!house) {
-      kicker.textContent = initial.kicker;
-      title.textContent = initial.title;
-      text.textContent = initial.text;
-      link.textContent = initial.label;
-      link.setAttribute("href", initial.href);
+  const paint = (spot) => {
+    if (!spot) {
+      statusTitle.textContent = initial.title;
+      statusDetail.textContent = initial.detail;
+      statusCta.textContent = initial.cta;
+      statusLink.setAttribute("href", initial.href);
       return;
     }
 
-    kicker.textContent = house.dataset.kicker || initial.kicker;
-    title.textContent = house.dataset.title || initial.title;
-    text.textContent = house.dataset.text || initial.text;
-    link.textContent = house.dataset.linkLabel || initial.label;
-    link.setAttribute("href", house.dataset.linkHref || initial.href);
+    statusTitle.textContent = spot.dataset.title || initial.title;
+    statusDetail.textContent = spot.dataset.detail || initial.detail;
+    statusCta.textContent = spot.dataset.cta || initial.cta;
+    statusLink.setAttribute("href", spot.dataset.href || initial.href);
   };
 
-  const select = (house) => {
-    houses.forEach((item) => item.classList.toggle("is-selected", item === house));
-    selected = house;
-    paint(house);
-    if (sheet.matches) {
-      dialog.classList.toggle("is-open", Boolean(house));
-    }
+  const select = (spot) => {
+    selected = spot;
+    spots.forEach((item) => item.classList.toggle("is-selected", item === spot));
+    paint(spot);
   };
 
-  houses.forEach((house) => {
-    house.addEventListener("mouseenter", () => {
-      if (canHover.matches) select(house);
+  const clear = () => {
+    if (!selected) return;
+    select(null);
+  };
+
+  spots.forEach((spot) => {
+    spot.addEventListener("mouseenter", () => {
+      if (canHover.matches) select(spot);
     });
 
-    house.addEventListener("focus", () => select(house));
+    spot.addEventListener("focus", () => {
+      // Pointer and touch focus is handled by the click flow below; only
+      // keyboard focus should preview. :focus-visible keeps that split.
+      if (spot.matches(":focus-visible")) select(spot);
+    });
 
-    // Arrow keys walk down the street, Enter opens the house.
-    house.addEventListener("keydown", (event) => {
+    // Arrow keys walk the hotspots; Enter follows the link as usual.
+    spot.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       const step = event.key === "ArrowRight" ? 1 : -1;
-      const next = houses[(houses.indexOf(house) + step + houses.length) % houses.length];
+      const next = spots[(spots.indexOf(spot) + step + spots.length) % spots.length];
       next.focus();
-      next.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     });
 
-    house.addEventListener("click", (event) => {
-      const planned = house.classList.contains("town-house-planned");
-
-      if (planned) {
+    // Touch screens have no hover: the first tap previews the hotspot,
+    // a second tap follows the link.
+    spot.addEventListener("click", (event) => {
+      if (canHover.matches) return;
+      if (selected !== spot) {
         event.preventDefault();
-        select(house);
-        return;
+        select(spot);
       }
-
-      // Touch screens have no hover, so the first tap opens the dialog and
-      // the second tap follows the link. Mouse and keyboard go straight in.
-      if (!canHover.matches && selected !== house) {
-        event.preventDefault();
-        select(house);
-        return;
-      }
-
-      // Same-house tap already selected: let the browser navigate.
     });
   });
 
-  // A tap elsewhere clears the selection so the next tap opens a dialog again.
+  if (frame) {
+    frame.addEventListener("mouseleave", () => {
+      if (canHover.matches) clear();
+    });
+  }
+
+  card.addEventListener("focusout", (event) => {
+    if (!card.contains(event.relatedTarget)) clear();
+  });
+
+  // A click on blank map or page chrome drops the preview.
   document.addEventListener("click", (event) => {
-    if (selected && !event.target.closest("[data-town-house], [data-town-dialog]")) {
-      select(null);
-    }
-  });
-
-  if (closeButton) {
-    closeButton.addEventListener("click", () => {
-      const last = selected;
-      select(null);
-      if (last) last.focus();
-    });
-  }
-
-  // Keep focus rings in sync when tabbing out of the street.
-  town.addEventListener("focusout", (event) => {
-    if (!town.contains(event.relatedTarget)) {
-      houses.forEach((house) => house.classList.remove("is-selected"));
-      selected = null;
-      paint(null);
-    }
-  });
-
-  // ------------------------------------------------------------
-  // Street paging. The row grows with the number of series, so the
-  // edges get arrow buttons whenever the street is wider than the screen.
-  // ------------------------------------------------------------
-  const stage = town.querySelector("[data-town-stage]");
-  const prev = town.querySelector("[data-town-prev]");
-  const next = town.querySelector("[data-town-next]");
-
-  if (stage && prev && next) {
-    const syncArrows = () => {
-      const max = stage.scrollWidth - stage.clientWidth;
-      if (max < 8) {
-        prev.hidden = true;
-        next.hidden = true;
-        return;
-      }
-      prev.hidden = stage.scrollLeft <= 4;
-      next.hidden = stage.scrollLeft >= max - 4;
-    };
-
-    const page = (direction) => {
-      stage.scrollBy({ left: direction * Math.max(280, stage.clientWidth * 0.8), behavior: "smooth" });
-    };
-
-    prev.addEventListener("click", () => page(-1));
-    next.addEventListener("click", () => page(1));
-    stage.addEventListener("scroll", syncArrows, { passive: true });
-    window.addEventListener("resize", syncArrows);
-    syncArrows();
-  }
-
-  // Back to top links
-  document.querySelectorAll("[data-back-to-top]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    if (!selected) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("[data-map-spot]")) return;
+    clear();
   });
 })();

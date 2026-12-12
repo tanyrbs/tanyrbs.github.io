@@ -2,65 +2,54 @@
 <html lang="{{ site.Language.Lang }}">
   {{ partial "head.html" . }}
   <body id="top"{{ if .IsHome }} class="is-home"{{ else }} class="is-page"{{ end }}>
-  {{ if .IsHome }}
-    <a class="skip-to-content" href="#main-content">跳到正文</a>
-    {{ partial "town-header.html" . }}
-    <main class="town-main" id="main-content">
+  <a class="skip-to-content" href="#main-content">跳到正文</a>
+  <header class="mobile-header">
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="{{ i18n "menu" }}">
+      <span class="icon-bar"></span>
+      <span class="icon-bar"></span>
+      <span class="icon-bar"></span>
+    </button>
+    <a class="mobile-brand" href="{{ site.Home.RelPermalink }}">
+      <span class="mobile-brand-title">{{ site.Title }}</span>
+      {{ with site.Params.tagline }}<span class="mobile-brand-tagline">{{ . }}</span>{{ end }}
+    </a>
+    <a class="mobile-search" href="{{ "search/" | relURL }}" aria-label="{{ i18n "search" }}">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="15.5" y1="15.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </a>
+  </header>
+  {{- $pageSeries := .Params.lectureSeries | default "" -}}
+  {{- if and (not $pageSeries) .IsPage -}}
+    {{- with (.GetTerms "categories") -}}
+      {{- $pageSeries = (index . 0).LinkTitle -}}
+    {{- end -}}
+  {{- else if and (not $pageSeries) (eq .Kind "term") (eq .Data.Plural "categories") -}}
+    {{- $pageSeries = .Title -}}
+  {{- end -}}
+  {{- $pagePal := partial "series-palette.html" $pageSeries -}}
+  <div class="site-layout{{ if .IsHome }} is-home-layout{{ end }}" {{ $pagePal.styleAttr }}>
+    {{ $isArticle := and (eq .Kind "page") (in (slice "blog" "notes") .Section) }}
+    <aside class="site-sidebar{{ if $isArticle }} has-tabs{{ end }}" id="site-sidebar">
+      <div class="sidebar-content">
+        <a class="brand" href="{{ site.Home.RelPermalink }}">
+          <span class="brand-title">{{ site.Title }}</span>
+          <span class="brand-description">{{ site.Params.tagline }}</span>
+        </a>
+        {{ partial "nav.html" . }}
+        {{ if $isArticle }}
+          {{ partial "sidebar-tabs.html" . }}
+        {{ else }}
+          {{ partial "profile.html" . }}
+        {{ end }}
+      </div>
+    </aside>
+    <main class="site-main" id="main-content">
       {{ block "main" . }}{{ end }}
     </main>
-    {{ partial "town-footer.html" . }}
-  {{ else }}
-    <a class="skip-to-content" href="#main-content">跳到正文</a>
-    <header class="mobile-header">
-      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="{{ i18n "menu" }}">
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="mobile-brand" href="{{ site.Home.RelPermalink }}">
-        <span class="mobile-brand-title">{{ site.Title }}</span>
-        {{ with site.Params.tagline }}<span class="mobile-brand-tagline">{{ . }}</span>{{ end }}
-      </a>
-      <a class="mobile-search" href="{{ "search/" | relURL }}" aria-label="{{ i18n "search" }}">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <line x1="15.5" y1="15.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </a>
-    </header>
-    {{- $pageSeries := .Params.lectureSeries | default "" -}}
-    {{- if and (not $pageSeries) .IsPage -}}
-      {{- with (.GetTerms "categories") -}}
-        {{- $pageSeries = (index . 0).LinkTitle -}}
-      {{- end -}}
-    {{- else if and (not $pageSeries) (eq .Kind "term") (eq .Data.Plural "categories") -}}
-      {{- $pageSeries = .Title -}}
-    {{- end -}}
-    {{- $pagePal := partial "series-palette.html" $pageSeries -}}
-    <div class="site-layout" {{ $pagePal.styleAttr }}>
-      {{ $isArticle := and (eq .Kind "page") (in (slice "blog" "notes") .Section) }}
-      <aside class="site-sidebar{{ if $isArticle }} has-tabs{{ end }}" id="site-sidebar">
-        <div class="sidebar-content">
-          <a class="brand" href="{{ site.Home.RelPermalink }}">
-            <span class="brand-title">{{ site.Title }}</span>
-            <span class="brand-description">{{ site.Params.tagline }}</span>
-          </a>
-          {{ partial "nav.html" . }}
-          {{ if $isArticle }}
-            {{ partial "sidebar-tabs.html" . }}
-          {{ else }}
-            {{ partial "profile.html" . }}
-          {{ end }}
-        </div>
-      </aside>
-      <main class="site-main" id="main-content">
-        {{ block "main" . }}{{ end }}
-      </main>
-      <aside class="site-rail" aria-label="{{ i18n "siteInformation" }}">
-        {{ partial "right-rail.html" . }}
-      </aside>
-      {{ partial "footer.html" . }}
-    </div>
-  {{ end }}
+    {{ if not .IsHome }}<aside class="site-rail" aria-label="{{ i18n "siteInformation" }}">{{ partial "right-rail.html" . }}</aside>{{ end }}
+    {{ partial "footer.html" . }}
+  </div>
   </body>
 </html>

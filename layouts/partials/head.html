@@ -14,18 +14,6 @@
   <link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
   <link rel="preload" href="{{ "fonts/silkscreen-400-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "fonts/pixelify-sans-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-  <script>
-    try {
-      var townTheme = localStorage.getItem("converging-town-theme");
-      if (townTheme === "night" || townTheme === "day") {
-        document.documentElement.dataset.townTheme = townTheme;
-      }
-      var townMeta = document.querySelector('meta[name="theme-color"]');
-      if (townMeta && townTheme === "night") {
-        townMeta.setAttribute("content", "#0a1225");
-      }
-    } catch (e) {}
-  </script>
   {{ $css := resources.Get "css/main.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
   {{ if eq .Params.articleStyle "lecture" }}
@@ -39,8 +27,6 @@
   {{ $pixelCSS := resources.Get "css/pixel.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $pixelCSS.RelPermalink }}" integrity="{{ $pixelCSS.Data.Integrity }}">
   {{ if .IsHome }}
-    {{ $townCSS := resources.Get "css/town.css" | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ $townCSS.RelPermalink }}" integrity="{{ $townCSS.Data.Integrity }}">
     {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
     <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
   {{ end }}

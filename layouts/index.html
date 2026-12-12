@@ -1,7 +1,9 @@
 {{ define "main" }}
   {{- $series := partial "series-town.html" . -}}
-  {{- $posts := where site.RegularPages "Section" "in" (slice "blog" "notes") -}}
+  {{- $posts := (where site.RegularPages "Section" "in" (slice "blog" "notes")).ByDate.Reverse -}}
   {{- $planned := hugo.Data.town.planned | default slice -}}
+  {{- $plannedNames := slice -}}
+  {{- range $planned -}}{{- $plannedNames = $plannedNames | append .name -}}{{- end -}}
   {{- $articlesURL := "articles/" | relLangURL -}}
   {{- with site.GetPage "/articles" -}}{{- $articlesURL = .RelPermalink -}}{{- end -}}
   {{- $aboutURL := "about/" | relURL -}}
@@ -20,7 +22,6 @@
     (dict "l" "70%" "t" "47%" "w" "25%" "h" "28%")
     (dict "l" "19%" "t" "66%" "w" "47%" "h" "34%")
   -}}
-  {{- $places := slice "左边房子" "右边房子" "研究所" "池塘" -}}
   {{- $labelsDay := slice
     (dict "l" "26%" "t" "16%")
     (dict "l" "76%" "t" "12%")
@@ -33,190 +34,135 @@
     (dict "l" "78%" "t" "46%")
     (dict "l" "43%" "t" "68%")
   -}}
-  {{- $llmSeries := false -}}
-  {{- if ge (len $series) 3 -}}{{- $llmSeries = index $series 2 -}}{{- end -}}
-  {{- $plannedNames := slice -}}
-  {{- range $planned -}}{{- $plannedNames = $plannedNames | append .name -}}{{- end -}}
-  {{- $plannedText := cond (gt (len $plannedNames) 0) (printf "还空着的地块：%s。" (delimit $plannedNames "、")) "暂时没有计划中的系列。" -}}
-  {{- $llmHref := $articlesURL -}}
-  {{- if ge (len $series) 3 -}}{{- $llmHref = (index $series 2).href -}}{{- end -}}
 
-  <section class="town-map-hero" aria-labelledby="town-title">
-    <div class="town-map-copy">
-      <p class="town-eyebrow"><span class="town-led" aria-hidden="true"></span> OPEN SINCE 2026</p>
-      <h1 id="town-title">CONVERGING</h1>
-      <p class="town-subtitle">still converging, writing it down</p>
-      <p class="town-statline">{{ len $series }} 个系列 · {{ len $posts }} 篇文章</p>
-      <p class="town-map-intro">一个用文章慢慢长出来的小镇。左边小屋、右边房子、研究所和池塘，各住着一个系列。</p>
+  <div class="home-showcase">
+    <section class="home-map-card" data-home-map data-map-time="day" aria-label="Converging 小镇地图">
+      <div class="home-map-bar">
+        <div class="home-map-bar-left">
+          <span class="home-map-heading">CONVERGING TOWN</span>
+          <span class="home-map-stat">{{ len $series }} 系列 · {{ len $posts }} 篇</span>
+        </div>
+        <button class="home-map-toggle" type="button" data-map-toggle aria-pressed="false" aria-label="切换地图白天与夜间">
+          <span class="home-map-toggle-icon" data-map-icon aria-hidden="true">☀</span><span data-map-label>白天</span>
+        </button>
+      </div>
 
-      <ul class="town-map-legend" aria-label="系列列表">
+      <div class="home-map-frame">
+        <img class="home-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}" alt="Converging 小镇白天地图" width="2000" height="1125">
+        <img class="home-map-image map-night" src="{{ "img/town/town-map-night.jpg" | relURL }}" alt="Converging 小镇夜间地图" width="2000" height="1125">
+
         {{ range $i, $s := first 4 $series }}
-          <li {{ $s.pal.styleAttr }}>
-            <span class="town-map-dot" aria-hidden="true"></span>
-            <span class="town-map-name">{{ $s.name }}<small>{{ index $places $i }}</small></span>
-            <span class="town-map-count">{{ $s.count }} 篇</span>
+          {{ $d := index $spotsDay $i }}
+          {{ $n := index $spotsNight $i }}
+          {{ $ld := index $labelsDay $i }}
+          {{ $ln := index $labelsNight $i }}
+          <a class="map-hotspot" href="{{ $s.href }}"
+             style="--dl:{{ $d.l }};--dt:{{ $d.t }};--dw:{{ $d.w }};--dh:{{ $d.h }};--nl:{{ $n.l }};--nt:{{ $n.t }};--nw:{{ $n.w }};--nh:{{ $n.h }}"
+             aria-label="{{ $s.name }}，{{ $s.count }} 篇文章"
+             data-map-spot
+             data-title="{{ $s.name }}"
+             data-detail="最新：{{ $s.latest.Title }}"
+             data-cta="进入系列"
+             data-href="{{ $s.href }}"></a>
+          <span class="map-label" style="--dl:{{ $ld.l }};--dt:{{ $ld.t }};--nl:{{ $ln.l }};--nt:{{ $ln.t }};--label-color:{{ $s.pal.color }}">
+            <span class="map-label-dot" aria-hidden="true"></span>{{ $s.name }}<span class="map-label-count">{{ $s.count }}</span>
+          </span>
+        {{ end }}
+
+        {{ if gt (len $planned) 0 }}
+          <a class="map-hotspot map-planned" href="#home-roadmap"
+             style="--dl:4%;--dt:50%;--dw:32%;--dh:22%;--nl:8%;--nt:55%;--nw:30%;--nh:33%"
+             aria-label="写作计划"
+             data-map-spot
+             data-title="写作计划"
+             data-detail="{{ delimit $plannedNames " · " }}"
+             data-cta="查看计划"
+             data-href="#home-roadmap"></a>
+          <span class="map-planned-badge" style="--dl:5%;--dt:50%;--nl:9%;--nt:55%" aria-hidden="true">?</span>
+        {{ end }}
+
+        <a class="map-hotspot map-spot-trainer" href="{{ $aboutURL }}"
+           style="--dl:21%;--dt:56%;--dw:9%;--dh:11%;--nl:46%;--nt:48%;--nw:9%;--nh:13%"
+           aria-label="{{ site.Params.author }}，关于"
+           data-map-spot
+           data-title="{{ site.Params.author }}"
+           data-detail="{{ site.Params.homeIntro }}"
+           data-cta="关于"
+           data-href="{{ $aboutURL }}"></a>
+        <span class="map-label map-label-small" style="--dl:25%;--dt:57%;--nl:51%;--nt:45%;--label-color:#c2543f">THT</span>
+      </div>
+
+      <div class="home-map-status" aria-live="polite">
+        <div class="home-map-status-copy">
+          <strong class="home-map-status-title" data-map-title>{{ site.Title }}</strong>
+          <span class="home-map-status-detail" data-map-detail>{{ site.Params.homeIntro }}</span>
+        </div>
+        <a class="home-btn home-btn-primary" data-map-link href="{{ $articlesURL }}"><span data-map-cta>进入文章目录</span> <span class="home-btn-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-series-title">
+      <div class="home-section-head">
+        <h2 id="home-series-title">专题系列</h2>
+        <a href="{{ "categories/" | relLangURL }}">全部分类 →</a>
+      </div>
+      <div class="home-series-grid">
+        {{ range $series }}
+          <a class="home-series-card" href="{{ .href }}" {{ .pal.styleAttr }}>
+            <span class="home-series-top">
+              <span class="home-series-idx">{{ printf "%02d" .index }}</span>
+              <span class="home-series-count">{{ .count }} 篇</span>
+            </span>
+            <h3 class="home-series-name">{{ .name }}</h3>
+            <span class="home-series-meter" aria-hidden="true">
+              {{- $filled := cond (gt .count 5) 5 .count -}}
+              {{- range seq 1 5 -}}<i{{ if le . $filled }} class="on"{{ end }}></i>{{- end -}}
+            </span>
+            <span class="home-series-latest">最新 · {{ .latest.Title }}</span>
+            {{ with .latest.Params.description | default .latest.Params.summary }}<p class="home-series-desc">{{ . | truncate 72 }}</p>{{ end }}
+          </a>
+        {{ end }}
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-recent-title">
+      <div class="home-section-head">
+        <h2 id="home-recent-title">近期更新</h2>
+        <a href="{{ $articlesURL }}">全部文章 →</a>
+      </div>
+      <ol class="home-recent">
+        {{ range first 5 $posts }}
+          {{ $sname := .Params.lectureSeries | default "" }}
+          {{ if not $sname }}{{ with (.GetTerms "categories") }}{{ $sname = (index . 0).LinkTitle }}{{ end }}{{ end }}
+          {{ $pal := partial "series-palette.html" $sname }}
+          <li>
+            <a class="home-recent-item" href="{{ .RelPermalink }}" {{ $pal.styleAttr }}>
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+              {{ with $sname }}<span class="home-recent-series">{{ . }}</span>{{ end }}
+              <span class="home-recent-title">{{ .Title }}</span>
+              <span class="home-recent-arrow" aria-hidden="true">→</span>
+            </a>
           </li>
         {{ end }}
-      </ul>
-
-      <p class="town-map-hint"><span class="town-blink" aria-hidden="true">●</span> 点按建筑 / 悬停查看</p>
-    </div>
-
-    <div class="town-map-stage" data-town>
-      <div class="town-map-frame">
-      <img class="town-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}"
-           alt="Converging 小镇的白天俯视图：左上红顶小屋、右上蓝顶房子、右下研究所、左下池塘，中间是土路和树" width="2000" height="1125">
-      <img class="town-map-image map-night" src="{{ "img/town/town-map-night.jpg" | relURL }}"
-           alt="Converging 小镇的夜间俯视图" width="2000" height="1125">
-
-      {{ range $i, $s := first 4 $series }}
-        {{ $d := index $spotsDay $i }}
-        {{ $n := index $spotsNight $i }}
-        {{ $ld := index $labelsDay $i }}
-        {{ $ln := index $labelsNight $i }}
-        <a class="map-hotspot" href="{{ $s.href }}"
-           style="--dl:{{ $d.l }};--dt:{{ $d.t }};--dw:{{ $d.w }};--dh:{{ $d.h }};--nl:{{ $n.l }};--nt:{{ $n.t }};--nw:{{ $n.w }};--nh:{{ $n.h }}"
-           aria-label="{{ $s.name }}系列，{{ $s.count }} 篇文章"
-           data-town-house
-           data-kicker="SERIES {{ printf "%02d" $s.index }} · {{ $s.count }} POSTS"
-           data-title="{{ $s.name }}"
-           data-text="这里住着 {{ $s.count }} 篇文章，最新一篇是《{{ $s.latest.Title }}》。"
-           data-link-label="查看系列"
-           data-link-href="{{ $s.href }}"></a>
-        <span class="map-label" style="--dl:{{ $ld.l }};--dt:{{ $ld.t }};--nl:{{ $ln.l }};--nt:{{ $ln.t }};--label-color:{{ $s.pal.color }}">
-          <span class="map-label-dot" aria-hidden="true"></span>{{ $s.name }}<span class="map-label-count">{{ $s.count }}</span>
-        </span>
-      {{ end }}
-
-      <a class="map-hotspot map-planned map-spot-farm" href="#town-index"
-         style="--dl:4%;--dt:50%;--dw:32%;--dh:22%;--nl:8%;--nt:55%;--nw:30%;--nh:33%"
-         aria-label="计划中的系列，菜地"
-         data-town-house
-         data-kicker="PLANNED PLOT · IDEAS GROWING"
-         data-title="计划中的系列"
-         data-text="{{ $plannedText }}"
-         data-link-label="看看小镇索引"
-         data-link-href="#town-index"></a>
-      <span class="map-planned-badge" style="--dl:5%;--dt:50%;--nl:9%;--nt:55%" aria-hidden="true">?</span>
-
-      <a class="map-hotspot map-spot-trainer" href="{{ $aboutURL }}"
-         style="--dl:21%;--dt:56%;--dw:9%;--dh:11%;--nl:46%;--nt:48%;--nw:9%;--nh:13%"
-         aria-label="主角和皮卡丘，关于 THT"
-         data-town-house
-         data-kicker="THE RESIDENT"
-         data-title="THT"
-         data-text="主角带着皮卡丘在镇上散步。关于他，可以看看关于页。"
-         data-link-label="关于 THT"
-         data-link-href="{{ $aboutURL }}"></a>
-      <span class="map-label map-label-small" style="--dl:25%;--dt:57%;--nl:51%;--nt:45%;--label-color:#c2543f">THT</span>
-
-      <span class="map-board map-day-only" style="left:40.5%;top:62%;width:8.5%;height:9%">
-        CONVERGING<small>TOWN · {{ len $series }} SERIES</small>
-      </span>
-      <span class="map-board map-day-only" style="left:58%;top:79%;width:8.5%;height:9%">
-        LLM LAB<small>{{ with $llmSeries }}{{ .count }} POSTS{{ end }}</small>
-      </span>
-      <span class="map-board map-night-only" style="left:46%;top:16%;width:11%;height:8%">
-        CONVERGING<small>TOWN · {{ len $series }} SERIES</small>
-      </span>
-      <span class="map-board map-night-only" style="left:30%;top:72%;width:7%;height:7%">
-        计划中
-      </span>
-
-      </div>
-
-      <div class="town-dialog" data-town-dialog aria-live="polite">
-        <div class="town-dialog-main">
-          <p class="town-dialog-kicker" data-town-kicker>CONVERGING TOWN</p>
-          <h2 class="town-dialog-title" data-town-title>欢迎来到小镇</h2>
-          <p class="town-dialog-text" data-town-text>四座建筑、一个池塘。把光标移到建筑上，或者点按看看。</p>
-        </div>
-        <a class="town-dialog-link" data-town-link href="{{ $articlesURL }}">浏览全部文章 <span aria-hidden="true">→</span></a>
-        <span class="town-dialog-arrow" aria-hidden="true">▼</span>
-        <button class="town-dialog-close" type="button" data-town-close aria-label="关闭">×</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="town-index" id="town-index" aria-labelledby="town-index-title">
-    <header class="town-section-head">
-      <p class="town-section-kicker">TOWN INDEX</p>
-      <h2 id="town-index-title">街上住着谁</h2>
-      <p>每座亮灯的房子是一个系列，推门进去就是这个系列的全部文章。</p>
-    </header>
-
-    <div class="town-series-grid">
-      {{ range $series }}
-        {{ $summary := .latest.Params.summary | default .latest.Description | default (.latest.Summary | plainify) }}
-        <a class="town-series-card" href="{{ .href }}" {{ .pal.styleAttr }}>
-          <span class="town-series-top">
-            <span class="town-series-num">{{ printf "%02d" .index }}</span>
-            <span class="town-series-count">{{ .count }} 篇</span>
-          </span>
-          <span class="town-series-name">{{ .name }}</span>
-          <span class="town-series-latest">最新：{{ .latest.Title }}</span>
-          {{ with $summary }}<span class="town-series-summary">{{ . | truncate 88 }}</span>{{ end }}
-          <span class="town-series-go">进入房子 <span aria-hidden="true">→</span></span>
-        </a>
-      {{ end }}
-    </div>
+      </ol>
+    </section>
 
     {{ with $planned }}
-      <div class="town-plots">
-        <p class="town-plots-label">PLANNED PLOTS · 还空着的宅基地</p>
-        <div class="town-plots-grid">
+      <section class="home-section" id="home-roadmap" aria-labelledby="home-roadmap-title">
+        <div class="home-section-head">
+          <h2 id="home-roadmap-title">写作计划</h2>
+          <span class="home-section-tag">QUEUE</span>
+        </div>
+        <div class="home-roadmap-grid">
           {{ range $i, $p := . }}
-            <div class="town-plot" id="planned-{{ add $i 1 }}">
-              <span class="town-plot-mark" aria-hidden="true">?</span>
-              <b>{{ $p.name }}</b>
+            <div class="home-roadmap-card">
+              <span class="home-roadmap-idx">{{ printf "%02d" (add $i 1) }}</span>
+              <h3>{{ $p.name }}</h3>
               <p>{{ $p.note }}</p>
             </div>
           {{ end }}
         </div>
-      </div>
+      </section>
     {{ end }}
-  </section>
-
-  <section class="town-latest" aria-labelledby="town-latest-title">
-    <header class="town-section-head">
-      <p class="town-section-kicker">LATEST MAIL</p>
-      <h2 id="town-latest-title">最近投递</h2>
-      <p>镇上最新送到的几封信。</p>
-    </header>
-    <ol class="town-letters">
-      {{ range first 4 ($posts.ByDate.Reverse) }}
-        {{ $sname := .Params.lectureSeries | default "" }}
-        {{ if not $sname }}{{ with (.GetTerms "categories") }}{{ $sname = (index . 0).LinkTitle }}{{ end }}{{ end }}
-        {{ $pal := partial "series-palette.html" $sname }}
-        <li {{ $pal.styleAttr }}>
-          <span class="town-letter-meta">
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-            <span class="town-letter-series">{{ $sname }}</span>
-          </span>
-          <a class="town-letter-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
-          {{ with .Params.summary | default .Description }}
-            <span class="town-letter-summary">{{ . | truncate 100 }}</span>
-          {{ end }}
-        </li>
-      {{ end }}
-    </ol>
-    <a class="town-more" href="{{ $articlesURL }}">查看全部文章 <span aria-hidden="true">→</span></a>
-  </section>
-
-  <section class="town-about" aria-labelledby="town-about-title">
-    <div class="town-about-card">
-      <img class="town-about-avatar" src="{{ site.Params.avatar | relURL }}" width="96" height="96" alt="{{ site.Params.author }}" onerror="this.onerror=null;this.src='{{ "img/avatar.JPG" | relURL }}'">
-      <div class="town-about-body">
-        <p class="town-section-kicker">THE RESIDENT</p>
-        <h2 id="town-about-title">{{ site.Params.author }}</h2>
-        <p>{{ site.Params.homeIntro }}</p>
-        <p class="town-about-links">
-          <span>{{ site.Params.affiliation }}</span>
-          <span>{{ site.Params.affiliationSecondary }}</span>
-          <a href="{{ site.Params.github }}" rel="me">GitHub</a>
-          <a href="mailto:{{ site.Params.email }}">Email</a>
-        </p>
-      </div>
-    </div>
-  </section>
+  </div>
 {{ end }}

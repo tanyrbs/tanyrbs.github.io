@@ -8,10 +8,12 @@
   {{ $groups := $catalog.posts.GroupByDate "2006" "desc" }}
 
   {{ with $groups }}
-    <nav class="year-nav" aria-label="{{ i18n "browseByYear" }}">
-      <span>{{ i18n "browseByYear" }}</span>
-      {{ range . }}<a href="#year-{{ .Key }}">{{ .Key }}</a>{{ end }}
-    </nav>
+    {{ if gt (len .) 1 }}
+      <nav class="year-nav" aria-label="{{ i18n "browseByYear" }}">
+        <span>{{ i18n "browseByYear" }}</span>
+        {{ range . }}<a href="#year-{{ .Key }}">{{ .Key }}</a>{{ end }}
+      </nav>
+    {{ end }}
     <div class="archive-groups">
       {{ range . }}
         <section class="archive-year" aria-labelledby="year-{{ .Key }}">
