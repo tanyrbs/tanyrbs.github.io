@@ -21,6 +21,20 @@
     (dict "l" "19%" "t" "66%" "w" "47%" "h" "34%")
   -}}
   {{- $places := slice "左边房子" "右边房子" "研究所" "池塘" -}}
+  {{- $labelsDay := slice
+    (dict "l" "26%" "t" "16%")
+    (dict "l" "76%" "t" "12%")
+    (dict "l" "76%" "t" "50%")
+    (dict "l" "14%" "t" "72%")
+  -}}
+  {{- $labelsNight := slice
+    (dict "l" "31%" "t" "17%")
+    (dict "l" "66%" "t" "18%")
+    (dict "l" "78%" "t" "46%")
+    (dict "l" "43%" "t" "68%")
+  -}}
+  {{- $llmSeries := false -}}
+  {{- if ge (len $series) 3 -}}{{- $llmSeries = index $series 2 -}}{{- end -}}
   {{- $plannedNames := slice -}}
   {{- range $planned -}}{{- $plannedNames = $plannedNames | append .name -}}{{- end -}}
   {{- $plannedText := cond (gt (len $plannedNames) 0) (printf "还空着的地块：%s。" (delimit $plannedNames "、")) "暂时没有计划中的系列。" -}}
@@ -58,6 +72,8 @@
       {{ range $i, $s := first 4 $series }}
         {{ $d := index $spotsDay $i }}
         {{ $n := index $spotsNight $i }}
+        {{ $ld := index $labelsDay $i }}
+        {{ $ln := index $labelsNight $i }}
         <a class="map-hotspot" href="{{ $s.href }}"
            style="--dl:{{ $d.l }};--dt:{{ $d.t }};--dw:{{ $d.w }};--dh:{{ $d.h }};--nl:{{ $n.l }};--nt:{{ $n.t }};--nw:{{ $n.w }};--nh:{{ $n.h }}"
            aria-label="{{ $s.name }}系列，{{ $s.count }} 篇文章"
@@ -67,6 +83,9 @@
            data-text="这里住着 {{ $s.count }} 篇文章，最新一篇是《{{ $s.latest.Title }}》。"
            data-link-label="查看系列"
            data-link-href="{{ $s.href }}"></a>
+        <span class="map-label" style="--dl:{{ $ld.l }};--dt:{{ $ld.t }};--nl:{{ $ln.l }};--nt:{{ $ln.t }};--label-color:{{ $s.pal.color }}">
+          <span class="map-label-dot" aria-hidden="true"></span>{{ $s.name }}<span class="map-label-count">{{ $s.count }}</span>
+        </span>
       {{ end }}
 
       <a class="map-hotspot map-planned map-spot-farm" href="#town-index"
@@ -89,6 +108,20 @@
          data-text="主角带着皮卡丘在镇上散步。关于他，可以看看关于页。"
          data-link-label="关于 THT"
          data-link-href="{{ $aboutURL }}"></a>
+      <span class="map-label map-label-small" style="--dl:25%;--dt:57%;--nl:51%;--nt:45%;--label-color:#c2543f">THT</span>
+
+      <span class="map-board map-day-only" style="left:40.5%;top:62%;width:8.5%;height:9%">
+        CONVERGING<small>TOWN · {{ len $series }} SERIES</small>
+      </span>
+      <span class="map-board map-day-only" style="left:58%;top:79%;width:8.5%;height:9%">
+        LLM LAB<small>{{ with $llmSeries }}{{ .count }} POSTS{{ end }}</small>
+      </span>
+      <span class="map-board map-night-only" style="left:46%;top:16%;width:11%;height:8%">
+        CONVERGING<small>TOWN · {{ len $series }} SERIES</small>
+      </span>
+      <span class="map-board map-night-only" style="left:30%;top:72%;width:7%;height:7%">
+        计划中
+      </span>
 
       </div>
 
