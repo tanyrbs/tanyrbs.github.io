@@ -25,7 +25,7 @@
     if (themeLabel) themeLabel.textContent = night ? "夜间" : "白天";
     if (phase) phase.textContent = night ? "NIGHT" : "DAY";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", night ? "#0a1225" : "#86ccef");
+    if (meta) meta.setAttribute("content", night ? "#0a1225" : "#eee7d7");
     if (themeToggle) {
       themeToggle.setAttribute("aria-pressed", String(night));
       themeToggle.setAttribute("aria-label", night ? "切换到白天" : "切换到夜间");

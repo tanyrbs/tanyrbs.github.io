@@ -2,49 +2,130 @@
   {{- $series := partial "series-town.html" . -}}
   {{- $posts := where site.RegularPages "Section" "in" (slice "blog" "notes") -}}
   {{- $planned := hugo.Data.town.planned | default slice -}}
-  {{- $articles := site.GetPage "/articles" -}}
-  {{- $articlesURL := cond (ne $articles nil) $articles.RelPermalink ("articles/" | relLangURL) -}}
+  {{- $articlesURL := "articles/" | relLangURL -}}
+  {{- with site.GetPage "/articles" -}}{{- $articlesURL = .RelPermalink -}}{{- end -}}
+  {{- $aboutURL := "about/" | relURL -}}
+  {{- with site.GetPage "/about" -}}{{- $aboutURL = .RelPermalink -}}{{- end -}}
 
-  <section class="town-hero" aria-labelledby="town-title">
-    <div class="town-stage-wrap" data-town>
-      <div class="town-title-card">
-        <p class="town-eyebrow"><span class="town-led" aria-hidden="true"></span> OPEN SINCE 2026</p>
-        <h1 id="town-title">CONVERGING</h1>
-        <p class="town-subtitle">still converging, writing it down</p>
-        <p class="town-statline">{{ len $series }} 个系列 · {{ len $posts }} 篇文章</p>
-      </div>
+  {{- /* Hotspot coordinates on the 2000x2000 top-down map. */ -}}
+  {{- $spots := slice
+    (dict "left" "8.5%" "top" "12%" "width" "24%" "height" "24%")
+    (dict "left" "61%" "top" "14%" "width" "27%" "height" "22%")
+    (dict "left" "66%" "top" "53%" "width" "27%" "height" "29%")
+    (dict "left" "8%" "top" "53%" "width" "28%" "height" "26%")
+  -}}
 
-      <div class="town-stage" data-town-stage>
-        {{ partial "town-scene.html" (dict "series" $series "planned" $planned) }}
-      </div>
+  <section class="town-map-hero" aria-labelledby="town-title">
+    <div class="town-map-copy">
+      <p class="town-eyebrow"><span class="town-led" aria-hidden="true"></span> OPEN SINCE 2026</p>
+      <h1 id="town-title">CONVERGING</h1>
+      <p class="town-subtitle">still converging, writing it down</p>
+      <p class="town-statline">{{ len $series }} 个系列 · {{ len $posts }} 篇文章</p>
+      <p class="town-map-intro">一个用文章慢慢长出来的小镇。四座店、三个空地，点开建筑就能进去。</p>
 
-      <button class="town-arrow town-arrow-prev" type="button" data-town-prev aria-label="向左看街道" hidden>◀</button>
-      <button class="town-arrow town-arrow-next" type="button" data-town-next aria-label="向右看街道" hidden>▶</button>
+      <ul class="town-map-legend" aria-label="系列列表">
+        {{ range first 4 $series }}
+          <li {{ .pal.styleAttr }}>
+            <span class="town-map-dot" aria-hidden="true"></span>
+            <span class="town-map-name">{{ .name }}</span>
+            <span class="town-map-count">{{ .count }} 篇</span>
+          </li>
+        {{ end }}
+      </ul>
 
-      <p class="town-scene-hint">
-        <span class="town-blink" aria-hidden="true">●</span>
-        <span data-town-phase>DAY</span> · {{ len $series }} SERIES · {{ len $posts }} POSTS
-        <span class="town-swipe-hint" aria-hidden="true">← 拖动街道 · 点按房子 →</span>
-      </p>
+      <p class="town-map-hint"><span class="town-blink" aria-hidden="true">●</span> 点按建筑 / 悬停查看</p>
+    </div>
+
+    <div class="town-map-frame" data-town>
+      <img class="town-map-layer map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}"
+           alt="Converging 小镇的俯视图：道场、工坊、图书馆和咖啡馆围绕喷泉，旁边有三个空地" width="1600" height="1600">
+      <img class="town-map-layer map-night" src="{{ "img/town/town-map-night.jpg" | relURL }}"
+           alt="" aria-hidden="true" width="1600" height="1600">
+
+      {{ range $i, $s := first 4 $series }}
+        {{ $spot := index $spots $i }}
+        <a class="map-hotspot" href="{{ $s.href }}"
+           style="left:{{ $spot.left }};top:{{ $spot.top }};width:{{ $spot.width }};height:{{ $spot.height }}"
+           aria-label="{{ $s.name }}系列，{{ $s.count }} 篇文章"
+           data-town-house
+           data-kicker="SERIES {{ printf "%02d" $s.index }} · {{ $s.count }} POSTS"
+           data-title="{{ $s.name }}"
+           data-text="这里住着 {{ $s.count }} 篇文章，最新一篇是《{{ $s.latest.Title }}》。"
+           data-link-label="查看系列"
+           data-link-href="{{ $s.href }}"></a>
+      {{ end }}
+
+      <a class="map-hotspot map-spot-board" href="{{ $articlesURL }}"
+         style="left:37%;top:44%;width:6.5%;height:6.8%"
+         aria-label="公告栏，全部文章"
+         data-town-house
+         data-kicker="NOTICE BOARD"
+         data-title="公告栏"
+         data-text="最新的文章和最近的更新都贴在这里。"
+         data-link-label="查看全部文章"
+         data-link-href="{{ $articlesURL }}"></a>
+
+      <a class="map-hotspot map-spot-fountain" href="{{ $aboutURL }}"
+         style="left:43.5%;top:38.5%;width:13%;height:13%"
+         aria-label="喷泉，关于 THT"
+         data-town-house
+         data-kicker="TOWN FOUNTAIN"
+         data-title="喷泉"
+         data-text="这里是小镇的中心。关于住在这里的人，可以看看关于页。"
+         data-link-label="关于 THT"
+         data-link-href="{{ $aboutURL }}"></a>
+
+      <a class="map-hotspot map-spot-mail" href="{{ "index.xml" | relURL }}"
+         style="left:61.5%;top:36%;width:4.5%;height:5%"
+         aria-label="信箱，RSS 订阅"
+         data-town-house
+         data-kicker="TOWN MAILBOX"
+         data-title="信箱"
+         data-text="订阅 RSS，新文章会自己送到你的阅读器。"
+         data-link-label="RSS 订阅"
+         data-link-href="{{ "index.xml" | relURL }}"></a>
+
+      <a class="map-hotspot map-spot-trainer" href="{{ $aboutURL }}"
+         style="left:42%;top:58%;width:9%;height:8%"
+         aria-label="主角和皮卡丘，关于 THT"
+         data-town-house
+         data-kicker="THE RESIDENT"
+         data-title="THT"
+         data-text="主角带着皮卡丘在镇上散步。关于他，可以看看关于页。"
+         data-link-label="关于 THT"
+         data-link-href="{{ $aboutURL }}"></a>
+
+      {{ $plotSpots := slice
+        (dict "left" "2.5%" "top" "33%" "width" "14%" "height" "11%")
+        (dict "left" "55%" "top" "6%" "width" "16%" "height" "13%")
+        (dict "left" "86.5%" "top" "35%" "width" "11%" "height" "11%")
+      }}
+      {{ range $i, $p := first 3 $planned }}
+        {{ $spot := index $plotSpots $i }}
+        <a class="map-hotspot map-planned town-house-planned" href="#planned-{{ add $i 1 }}"
+           style="left:{{ $spot.left }};top:{{ $spot.top }};width:{{ $spot.width }};height:{{ $spot.height }}"
+           aria-label="计划中的系列：{{ $p.name }}"
+           data-town-house
+           data-kicker="PLANNED PLOT · COMING SOON"
+           data-title="{{ $p.name }}"
+           data-text="{{ $p.note }}"
+           data-link-label="看看小镇索引"
+           data-link-href="#town-index"></a>
+      {{ end }}
+
+      <img class="town-map-pet map-pika" src="{{ "img/town/pikachu.png" | relURL }}" alt="" aria-hidden="true" width="139" height="160">
+      <img class="town-map-pet map-char" src="{{ "img/town/charmander.png" | relURL }}" alt="" aria-hidden="true" width="137" height="160">
 
       <div class="town-dialog" data-town-dialog aria-live="polite">
         <div class="town-dialog-main">
           <p class="town-dialog-kicker" data-town-kicker>CONVERGING TOWN</p>
           <h2 class="town-dialog-title" data-town-title>欢迎来到小镇</h2>
-          <p class="town-dialog-text" data-town-text>亮着灯的房子，每座住着一个系列。把光标移到房子上，或者点按看看。</p>
+          <p class="town-dialog-text" data-town-text>四座店、三个空地。把光标移到建筑上，或者点按看看。</p>
         </div>
         <a class="town-dialog-link" data-town-link href="{{ $articlesURL }}">浏览全部文章 <span aria-hidden="true">→</span></a>
         <span class="town-dialog-arrow" aria-hidden="true">▼</span>
         <button class="town-dialog-close" type="button" data-town-close aria-label="关闭">×</button>
       </div>
-    </div>
-  </section>
-
-  <section class="town-road" aria-label="小镇外的小路">
-    <img src="{{ "img/town/day-road.jpg" | relURL }}" alt="一条穿过田野的像素风小路" width="1600" height="686" loading="lazy">
-    <div class="town-road-caption">
-      <span>THE ROAD IN</span>
-      <b>沿着这条路，走进小镇</b>
     </div>
   </section>
 
