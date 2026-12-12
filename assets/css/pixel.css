@@ -172,60 +172,6 @@ body.has-topbar .site-rail {
   gap: 10px;
 }
 
-@media (min-width: 961px) {
-  body.has-topbar .site-sidebar.has-tabs {
-    height: calc(100dvh - 86px);
-  }
-
-  body.has-topbar .site-sidebar:not(.has-tabs) {
-    height: auto;
-    min-height: calc(100dvh - 86px);
-    max-height: none;
-    overflow: visible;
-  }
-
-  body.has-topbar .site-sidebar:not(.has-tabs) .sidebar-content {
-    min-height: calc(100dvh - 86px);
-  }
-
-  .site-sidebar:not(.has-tabs) .profile-panel {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-  }
-
-  .site-sidebar:not(.has-tabs) .profile-icons {
-    margin-top: auto;
-    padding-top: 12px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .sidebar-content {
-    gap: 7px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-panel {
-    padding: 9px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-panel h2 {
-    margin-bottom: 7px;
-    padding-bottom: 6px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-list {
-    gap: 4px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .sidebar-legend-link {
-    padding-block: 5px;
-  }
-
-  body.is-page .site-sidebar:not(.has-tabs) .profile-panel {
-    padding-top: 9px;
-    padding-bottom: 11px;
-  }
-}
-
 .site-main {
   display: grid;
   min-width: 0;
@@ -431,10 +377,9 @@ body.has-topbar .site-rail {
 }
 
 .profile-icons {
-  display: grid;
-  grid-template-columns: repeat(2, 32px);
+  display: flex;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .profile-icon {
@@ -460,6 +405,84 @@ body.has-topbar .site-rail {
   color: var(--px-paper);
   text-decoration: none;
   box-shadow: none;
+}
+
+@media (min-width: 961px) {
+  body.is-home .site-sidebar:not(.has-tabs) .sidebar-content {
+    gap: 14px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .brand {
+    min-height: 100px;
+    padding: 14px 13px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .brand-title {
+    font-size: 23px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .brand-description {
+    font-size: 9.5px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .site-nav {
+    gap: 2px;
+    padding: 8px 7px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .site-nav a {
+    gap: 10px;
+    padding: 8px 9px;
+    font-size: 14px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .nav-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .site-search {
+    margin-top: 8px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .site-search input {
+    min-height: 36px;
+    font-size: 13.5px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-panel {
+    padding: 16px 14px 18px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .avatar {
+    width: 100px;
+    height: 100px;
+    margin-bottom: 12px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-name {
+    font-size: 22px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-affiliation {
+    margin: 5px 0 14px;
+    font-size: 10.5px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-icons {
+    gap: 9px;
+    margin-top: 2px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  body.is-home .site-sidebar:not(.has-tabs) .profile-icon svg {
+    width: 17px;
+    height: 17px;
+  }
 }
 
 /* ------------------------------------------------------------

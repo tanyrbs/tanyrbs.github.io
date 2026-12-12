@@ -5,11 +5,11 @@
   <span>{{ site.Params.affiliationSecondary }}</span>
 </p>
 <div class="profile-icons">
-  {{ with site.Params.email }}
-    <a class="profile-icon" href="mailto:{{ . }}" title="{{ i18n "email" }}" aria-label="{{ i18n "email" }}">
+  {{ with site.Params.wechat }}
+    <a class="profile-icon" href="{{ . }}" rel="me" title="{{ i18n "wechat" }}" aria-label="{{ i18n "wechat" }}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
-        <rect x="3" y="5.5" width="18" height="13" rx="2.5"/>
-        <path d="M3.6 7.2 12 13l8.4-5.8" stroke-linecap="round"/>
+        <path d="M9.5 4.5c-3.6 0-6.5 2.2-6.5 5 0 1.6.9 3 2.3 3.9L4.8 16l2.7-1.4c.6.1 1.3.2 2 .2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21.5 14.2c0-2.6-2.5-4.7-5.6-4.7s-5.6 2.1-5.6 4.7 2.5 4.7 5.6 4.7c.7 0 1.3-.1 1.9-.2l2.3 1.2-.4-2.2c1.1-.9 1.8-2.1 1.8-3.5Z" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </a>
   {{ end }}
@@ -27,11 +27,11 @@
       </svg>
     </a>
   {{ end }}
-  {{ with site.Params.wechat }}
-    <a class="profile-icon" href="{{ . }}" rel="me" title="{{ i18n "wechat" }}" aria-label="{{ i18n "wechat" }}">
+  {{ with site.Params.email }}
+    <a class="profile-icon" href="mailto:{{ . }}" title="{{ i18n "email" }}" aria-label="{{ i18n "email" }}">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
-        <path d="M9.5 4.5c-3.6 0-6.5 2.2-6.5 5 0 1.6.9 3 2.3 3.9L4.8 16l2.7-1.4c.6.1 1.3.2 2 .2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M21.5 14.2c0-2.6-2.5-4.7-5.6-4.7s-5.6 2.1-5.6 4.7 2.5 4.7 5.6 4.7c.7 0 1.3-.1 1.9-.2l2.3 1.2-.4-2.2c1.1-.9 1.8-2.1 1.8-3.5Z" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="3" y="5.5" width="18" height="13" rx="2.5"/>
+        <path d="M3.6 7.2 12 13l8.4-5.8" stroke-linecap="round"/>
       </svg>
     </a>
   {{ end }}
