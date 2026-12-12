@@ -14,3 +14,4 @@ THT，cuhk_sz，ecust。
 | 学校 | cuhk_sz<br>ecust |
 | 邮箱 | [226010319@link.cuhk.edu.cn](mailto:226010319@link.cuhk.edu.cn) |
 | GitHub | [github.com/tanyrbs](https://github.com/tanyrbs) |
+| X (Twitter) | [@tanhaotaoxz](https://x.com/tanhaotaoxz) |

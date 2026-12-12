@@ -1,19 +1,12 @@
-// Front page: switch the map between day and night, and mirror the hovered
-// building into the single-line status bar under the map. Without JS the page
-// keeps the day layer and every hotspot is still a plain link.
+// Town map controller:
+// 1. Syncs day/night across the top bar toggle, sidebar mini-map, and main map.
+// 2. Mirrors hovered/focused/tapped building hotspots into the bottom status bar.
+// Without JS the page stays readable on the day layer and every link works natively.
 
 (() => {
-  const card = document.querySelector("[data-home-map]");
-  if (!card) return;
+  const surfaces = [...document.querySelectorAll("[data-map-surface]")];
+  const toggles = [...document.querySelectorAll("[data-map-toggle]")];
 
-  const frame = card.querySelector(".home-map-frame");
-  const toggle = card.querySelector("[data-map-toggle]");
-  const toggleIcon = card.querySelector("[data-map-icon]");
-  const toggleLabel = card.querySelector("[data-map-label]");
-
-  // ------------------------------------------------------------
-  // Day / night. Only the map layer changes; the paper shell stays.
-  // ------------------------------------------------------------
   const readTime = () => {
     try {
       const current = localStorage.getItem("converging-map-time");
@@ -23,7 +16,7 @@
         if (legacy === "day" || legacy === "night") return legacy;
       }
     } catch {
-      // Private mode: fall through to the default.
+      // Private mode: fall through to default.
     }
     return "day";
   };
@@ -31,30 +24,39 @@
   let time = readTime();
 
   const paintTime = () => {
-    card.dataset.mapTime = time;
-    if (toggle) toggle.setAttribute("aria-pressed", String(time === "night"));
-    if (toggleIcon) toggleIcon.textContent = time === "night" ? "☾" : "☀";
-    if (toggleLabel) toggleLabel.textContent = time === "night" ? "夜间" : "白天";
+    const night = time === "night";
+    surfaces.forEach((surface) => {
+      surface.dataset.mapTime = time;
+    });
+    toggles.forEach((toggle) => {
+      toggle.setAttribute("aria-pressed", String(night));
+      toggle.setAttribute("aria-label", night ? "切换到白天地图" : "切换到夜间地图");
+      const icon = toggle.querySelector("[data-map-icon]");
+      const label = toggle.querySelector("[data-map-label]");
+      if (icon) icon.textContent = night ? "☾" : "☀";
+      if (label) label.textContent = night ? "夜间" : "白天";
+    });
   };
 
-  paintTime();
-
-  if (toggle) {
-    toggle.addEventListener("click", () => {
-      time = time === "night" ? "day" : "night";
-      paintTime();
-      try {
-        localStorage.setItem("converging-map-time", time);
-      } catch {
-        // Private mode: the toggle still works for this visit.
-      }
+  if (surfaces.length || toggles.length) {
+    paintTime();
+    toggles.forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        time = time === "night" ? "day" : "night";
+        paintTime();
+        try {
+          localStorage.setItem("converging-map-time", time);
+        } catch {
+          // Private mode: toggle still works for this visit.
+        }
+      });
     });
   }
 
-  // ------------------------------------------------------------
-  // Status bar. Hover, focus, or the first tap on a hotspot previews
-  // the series; leaving the map restores the default copy.
-  // ------------------------------------------------------------
+  const card = document.querySelector("[data-home-map]");
+  if (!card) return;
+
+  const frame = card.querySelector(".home-map-frame");
   const statusTitle = card.querySelector("[data-map-title]");
   const statusDetail = card.querySelector("[data-map-detail]");
   const statusLink = card.querySelector("[data-map-link]");
@@ -106,12 +108,9 @@
     });
 
     spot.addEventListener("focus", () => {
-      // Pointer and touch focus is handled by the click flow below; only
-      // keyboard focus should preview. :focus-visible keeps that split.
       if (spot.matches(":focus-visible")) select(spot);
     });
 
-    // Arrow keys walk the hotspots; Enter follows the link as usual.
     spot.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
@@ -120,8 +119,6 @@
       next.focus();
     });
 
-    // Touch screens have no hover: the first tap previews the hotspot,
-    // a second tap follows the link.
     spot.addEventListener("click", (event) => {
       if (canHover.matches) return;
       if (selected !== spot) {
@@ -141,7 +138,6 @@
     if (!card.contains(event.relatedTarget)) clear();
   });
 
-  // A click on blank map or page chrome drops the preview.
   document.addEventListener("click", (event) => {
     if (!selected) return;
     const target = event.target;

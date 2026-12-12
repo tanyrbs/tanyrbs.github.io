@@ -1,0 +1,37 @@
+{{- $mapURL := "map/" | relLangURL -}}
+{{- with site.GetPage "/map" -}}{{- $mapURL = .RelPermalink -}}{{- end -}}
+<header class="home-topbar" aria-label="站点顶栏">
+  <div class="home-topbar-inner">
+    <div class="home-topbar-left">
+      <a class="home-topbar-brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} 首页">
+        <span class="home-topbar-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" shape-rendering="crispEdges">
+            <rect x="1" y="8" width="18" height="11" fill="#f3e6b3"/>
+            <path d="M0 8 L10 1 L20 8 Z" fill="#c2543f"/>
+            <rect x="7" y="12" width="6" height="7" fill="#2e4f8f"/>
+            <rect x="3" y="10" width="3" height="4" fill="#ffd978"/>
+            <rect x="14" y="10" width="3" height="4" fill="#ffd978"/>
+          </svg>
+        </span>
+        <strong class="home-topbar-title">CONVERGING</strong>
+      </a>
+
+      <div class="home-topbar-controls">
+        <button class="home-topbar-toggle" type="button" data-map-toggle aria-pressed="false" aria-label="切换地图白天与夜间">
+          <span class="home-topbar-toggle-icon" data-map-icon aria-hidden="true">☀</span>
+          <span data-map-label>白天</span>
+        </button>
+        <a class="home-topbar-map" href="{{ $mapURL }}"{{ if eq .Layout "map" }} aria-current="page"{{ end }} title="查看小镇完整地图">
+          <svg class="home-topbar-map-icon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M9 3.5 3.6 5.6a1 1 0 0 0-.6.93v13.3a.7.7 0 0 0 .96.65L9 18.5l6 2 5.4-2.1a1 1 0 0 0 .6-.93V4.17a.7.7 0 0 0-.96-.65L15 5.5Zm1 2.1 4 1.33v11.47l-4-1.33Z"/>
+          </svg>
+          <span>地图</span>
+        </a>
+      </div>
+
+      <p class="home-topbar-desc">一个用文章慢慢长出来的小镇，正在建设中，未完待续~</p>
+    </div>
+
+    <span class="home-topbar-era" aria-label="建造时间">2026 — 至今</span>
+  </div>
+</header>

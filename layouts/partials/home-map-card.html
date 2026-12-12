@@ -1,0 +1,62 @@
+{{- $page := .page -}}
+{{- $isFullMap := .isFullMap | default false -}}
+{{- $series := partial "series-town.html" $page -}}
+{{- $planned := hugo.Data.town.planned | default slice -}}
+{{- $plannedNames := slice -}}
+{{- range $planned -}}{{- $plannedNames = $plannedNames | append .name -}}{{- end -}}
+{{- $roadmapHref := cond $isFullMap (printf "%s#home-roadmap" site.Home.RelPermalink) "#home-roadmap" -}}
+
+{{- /* Day and night maps share the exact same town geometry. */ -}}
+{{- $spots := slice
+  (dict "l" "22%" "t" "18%" "w" "20%" "h" "33%")
+  (dict "l" "60%" "t" "16%" "w" "22%" "h" "31%")
+  (dict "l" "66%" "t" "48%" "w" "27%" "h" "32%")
+  (dict "l" "37%" "t" "72%" "w" "26%" "h" "28%")
+-}}
+{{- $labels := slice
+  (dict "l" "32%" "t" "14%")
+  (dict "l" "71%" "t" "12%")
+  (dict "l" "78%" "t" "43%")
+  (dict "l" "50%" "t" "67%")
+-}}
+
+<section class="home-map-card{{ if $isFullMap }} home-map-card-large{{ else }} home-map-card-compact{{ end }}" data-home-map data-map-surface data-map-time="day" aria-label="Converging 小镇地图">
+  <div class="home-map-bar">
+    <span class="home-map-heading">CONVERGING TOWN</span>
+    {{ if $isFullMap }}
+      <a class="home-map-action" href="{{ site.Home.RelPermalink }}">← 返回首页</a>
+    {{ end }}
+  </div>
+
+  <div class="home-map-frame">
+    <img class="home-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}" alt="Converging 小镇白天地图" width="2000" height="1125">
+    <img class="home-map-image map-night" src="{{ "img/town/town-map-night.jpg" | relURL }}" alt="Converging 小镇夜间地图" width="2000" height="1125">
+
+    {{ range $i, $s := first 4 $series }}
+      {{ $sp := index $spots $i }}
+      {{ $lb := index $labels $i }}
+      <a class="map-hotspot" href="{{ $s.href }}"
+         style="--dl:{{ $sp.l }};--dt:{{ $sp.t }};--dw:{{ $sp.w }};--dh:{{ $sp.h }};--nl:{{ $sp.l }};--nt:{{ $sp.t }};--nw:{{ $sp.w }};--nh:{{ $sp.h }}"
+         aria-label="{{ $s.name }}，{{ $s.count }} 篇文章"
+         data-map-spot
+         data-title="{{ $s.name }}"
+         data-detail="最新：{{ $s.latest.Title }}"
+         data-cta="进入系列"
+         data-href="{{ $s.href }}"></a>
+      <span class="map-label" style="--dl:{{ $lb.l }};--dt:{{ $lb.t }};--nl:{{ $lb.l }};--nt:{{ $lb.t }};--label-color:{{ $s.pal.color }}">
+        <span class="map-label-dot" aria-hidden="true"></span>{{ $s.name }}<span class="map-label-count">{{ $s.count }}</span>
+      </span>
+    {{ end }}
+
+    {{ if gt (len $planned) 0 }}
+      <a class="map-hotspot map-planned" href="{{ $roadmapHref }}"
+         style="--dl:11%;--dt:60%;--dw:26%;--dh:27%;--nl:11%;--nt:60%;--nw:26%;--nh:27%"
+         aria-label="写作计划"
+         data-map-spot
+         data-title="写作计划"
+         data-detail="{{ delimit $plannedNames " · " }}"
+         data-cta="查看计划"
+         data-href="{{ $roadmapHref }}"></a>
+    {{ end }}
+  </div>
+</section>

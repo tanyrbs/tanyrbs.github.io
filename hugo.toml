@@ -21,6 +21,7 @@ locale = "zh-CN"
   affiliationSecondary = "ecust"
   email = "226010319@link.cuhk.edu.cn"
   github = "https://github.com/tanyrbs"
+  x = "https://x.com/tanhaotaoxz"
   avatar = "/img/avatar-hero.png"
   images = ["/img/avatar-hero.png"]
   dateFormat = "2006-01-02"

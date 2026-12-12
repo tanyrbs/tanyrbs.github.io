@@ -13,19 +13,22 @@
   </ul>
 </section>
 
-{{ with site.Taxonomies.categories.ByCount }}
-  <section class="rail-panel">
-    <div class="rail-heading">
-      <h2>{{ i18n "categories" }}</h2>
-      <a href="{{ "categories/" | relLangURL }}">{{ i18n "viewAll" }}</a>
-    </div>
-    <ul class="rail-list term-list">
-      {{ range first 8 . }}
-        {{ $pal := partial "series-palette.html" .Page.LinkTitle }}
-        <li {{ $pal.styleAttr }}><span class="rail-term-label"><span class="rail-dot" aria-hidden="true"></span><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a></span><span>{{ .Count }}</span></li>
-      {{ end }}
-    </ul>
-  </section>
+{{- $isArticle := and (eq .Kind "page") (in (slice "blog" "notes") .Section) -}}
+{{ if $isArticle }}
+  {{ with site.Taxonomies.categories.ByCount }}
+    <section class="rail-panel">
+      <div class="rail-heading">
+        <h2>{{ i18n "categories" }}</h2>
+        <a href="{{ "categories/" | relLangURL }}">{{ i18n "viewAll" }}</a>
+      </div>
+      <ul class="rail-list term-list">
+        {{ range first 8 . }}
+          {{ $pal := partial "series-palette.html" .Page.LinkTitle }}
+          <li {{ $pal.styleAttr }}><span class="rail-term-label"><span class="rail-dot" aria-hidden="true"></span><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a></span><span>{{ .Count }}</span></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
 {{ end }}
 
 {{ with site.Taxonomies.tags.ByCount }}

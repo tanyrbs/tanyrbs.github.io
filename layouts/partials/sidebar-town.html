@@ -1,0 +1,20 @@
+{{- $series := partial "series-town.html" . -}}
+{{- $places := slice "左边房子" "右边房子" "研究所" "池塘" -}}
+
+<section class="sidebar-legend-panel" aria-label="文章系列">
+  <h2>文章系列</h2>
+  <ul class="sidebar-legend-list">
+    {{ range $i, $s := first 4 $series }}
+      <li {{ $s.pal.styleAttr }}>
+        <a class="sidebar-legend-link" href="{{ $s.href }}">
+          <span class="sidebar-legend-dot" aria-hidden="true"></span>
+          <span class="sidebar-legend-text">
+            <strong>{{ $s.name }}</strong>
+            <small>{{ index $places $i }}</small>
+          </span>
+          <span class="sidebar-legend-count">{{ $s.count }} 篇</span>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+</section>
