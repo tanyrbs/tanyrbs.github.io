@@ -7,6 +7,8 @@
 {{- $roadmapHref := cond $isFullMap (printf "%s#home-roadmap" site.Home.RelPermalink) "#home-roadmap" -}}
 {{- $secretURL := "secret/" | relLangURL -}}
 {{- with site.GetPage "/secret" -}}{{- $secretURL = .RelPermalink -}}{{- end -}}
+{{- $mapURL := "map/" | relLangURL -}}
+{{- with site.GetPage "/map" -}}{{- $mapURL = .RelPermalink -}}{{- end -}}
 
 {{- /* Day and night maps share the exact same town geometry. */ -}}
 {{- $spots := slice
@@ -48,9 +50,10 @@
          data-detail="最新：{{ $s.latest.Title }}"
          data-cta="进入系列"
          data-href="{{ $s.href }}"></a>
-      <span class="map-label" style="--dl:{{ $lb.l }};--dt:{{ $lb.t }};--nl:{{ $lb.l }};--nt:{{ $lb.t }};--label-color:{{ $s.pal.color }}">
+      <a class="map-label" href="{{ $s.href }}" tabindex="-1" aria-hidden="true"
+         style="--dl:{{ $lb.l }};--dt:{{ $lb.t }};--nl:{{ $lb.l }};--nt:{{ $lb.t }};--label-color:{{ $s.pal.color }}">
         <span class="map-label-dot" aria-hidden="true"></span>{{ $s.name }}<span class="map-label-count">{{ $s.count }}</span>
-      </span>
+      </a>
     {{ end }}
 
     {{ if gt (len $planned) 0 }}
@@ -67,5 +70,13 @@
     <a class="map-hotspot map-secret" href="{{ $secretURL }}"
        style="--dl:13.5%;--dt:6%;--dw:9.5%;--dh:18%;--nl:13.5%;--nt:6%;--nw:9.5%;--nh:18%"
        aria-label="角落神社"></a>
+
+    {{ if not $isFullMap }}
+      {{- /* The whole map falls through to the large map; the hotspots and
+             labels above keep their own, higher-priority targets. */ -}}
+      <a class="map-expand" href="{{ $mapURL }}" aria-label="查看大图：进入小镇完整地图">
+        <span class="map-expand-btn">查看大图<span class="map-expand-arrow" aria-hidden="true">↗</span></span>
+      </a>
+    {{ end }}
   </div>
 </section>
