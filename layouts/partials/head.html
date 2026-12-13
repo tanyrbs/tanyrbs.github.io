@@ -57,6 +57,10 @@
        the page loads (stale document, half-finished deploy, blocked request). */}}
   {{ $themeCSS := resources.Get "css/site-theme.css" | minify }}
   <style>{{ $themeCSS.Content | safeCSS }}</style>
+  {{ if eq .Layout "map" }}
+    {{ $chronicleCSS := resources.Get "css/town-chronicle.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $chronicleCSS.RelPermalink }}" integrity="{{ $chronicleCSS.Data.Integrity }}">
+  {{ end }}
   {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
   <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
   {{ if eq .Layout "secret" }}

@@ -1,5 +1,6 @@
 {{ define "main" }}
   <div class="map-page-showcase">
     {{ partial "home-map-card.html" (dict "page" . "isFullMap" true) }}
+    {{ partial "town-chronicle.html" . }}
   </div>
 {{ end }}

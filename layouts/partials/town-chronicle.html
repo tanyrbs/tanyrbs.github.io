@@ -1,0 +1,123 @@
+{{- /*
+  The town chronicle: everything that sits below the large map on /map/.
+
+  The map itself is untouched — this partial only adds what comes after the
+  horizontal rule: the town seen once by day and once by night (side by side,
+  so the two can be compared instead of switched), then the residents.
+
+  All copy lives in data/town.yaml under `chronicle`, so the page can be
+  rewritten without touching markup or CSS.
+*/ -}}
+{{- $town := hugo.Data.town | default dict -}}
+{{- $chronicle := $town.chronicle | default dict -}}
+{{- $city := $chronicle.city | default dict -}}
+{{- $people := $chronicle.people | default dict -}}
+{{- $hidden := $people.hidden | default dict -}}
+{{- $series := partial "series-town.html" . -}}
+{{- $postCount := len (where site.RegularPages "Section" "in" (slice "blog" "notes")) -}}
+{{- $plotCount := len ($town.planned | default slice) -}}
+
+<div class="chronicle-divider" aria-hidden="true">
+  <span class="chronicle-divider-line"></span>
+  <span class="chronicle-divider-glyph">◆</span>
+  <span class="chronicle-divider-line"></span>
+</div>
+
+<section class="chronicle" id="town-chronicle" aria-labelledby="town-chronicle-title">
+  <header class="chronicle-head">
+    <div class="chronicle-head-row">
+      <p class="chronicle-kicker">{{ $chronicle.kicker | default "TOWN CHRONICLE" }}</p>
+      {{ with $chronicle.era }}<span class="chronicle-era">{{ . }}</span>{{ end }}
+    </div>
+    <h2 class="chronicle-title" id="town-chronicle-title">{{ $chronicle.title | default "小镇编年史" }}</h2>
+    {{ with $chronicle.lead }}<p class="chronicle-lead">{{ . }}</p>{{ end }}
+    <ul class="chronicle-stats">
+      <li><b>{{ len $series }}</b>个系列</li>
+      <li><b>{{ $postCount }}</b>篇文章</li>
+      <li><b>{{ $plotCount }}</b>块空地</li>
+    </ul>
+  </header>
+
+  <section class="chronicle-block" aria-labelledby="chronicle-city-title">
+    <div class="chronicle-block-head">
+      <span class="chronicle-block-index" aria-hidden="true">01</span>
+      <h3 class="chronicle-block-title" id="chronicle-city-title">{{ $city.title | default "城市" }}</h3>
+      <span class="chronicle-block-en">{{ $city.subtitle | default "THE TOWN" }}</span>
+    </div>
+
+    {{ with $city.intro }}<p class="chronicle-prose">{{ . }}</p>{{ end }}
+
+    <div class="chronicle-maps">
+      <figure class="chronicle-map">
+        <div class="chronicle-map-frame">
+          <img class="chronicle-map-img" src="{{ "img/town/town-map-day.jpg" | relURL }}"
+               alt="Converging 小镇白天地图" width="2000" height="1125" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="chronicle-map-caption">
+          <span class="chronicle-map-glyph" aria-hidden="true">☀</span>
+          <span class="chronicle-map-name">白天</span>
+          <span class="chronicle-map-meta">DAY · 06:00 — 18:00</span>
+        </figcaption>
+      </figure>
+      <figure class="chronicle-map chronicle-map-night">
+        <div class="chronicle-map-frame">
+          <img class="chronicle-map-img" src="{{ "img/town/town-map-night.jpg" | relURL }}"
+               alt="Converging 小镇夜间地图" width="2000" height="1125" loading="lazy" decoding="async">
+          {{- /* The homepage's moon: same spot, same slow twinkle. */ -}}
+          <span class="chronicle-moon" aria-hidden="true"></span>
+        </div>
+        <figcaption class="chronicle-map-caption">
+          <span class="chronicle-map-glyph" aria-hidden="true">☾</span>
+          <span class="chronicle-map-name">夜间</span>
+          <span class="chronicle-map-meta">NIGHT · 18:00 — 06:00</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    {{ with $city.mapsNote }}<p class="chronicle-prose">{{ . }}</p>{{ end }}
+    {{ with $city.outro }}<p class="chronicle-prose chronicle-prose-dim">{{ . }}</p>{{ end }}
+  </section>
+
+  <section class="chronicle-block" aria-labelledby="chronicle-people-title">
+    <div class="chronicle-block-head">
+      <span class="chronicle-block-index" aria-hidden="true">02</span>
+      <h3 class="chronicle-block-title" id="chronicle-people-title">{{ $people.title | default "人物" }}</h3>
+      <span class="chronicle-block-en">{{ $people.subtitle | default "RESIDENTS" }}</span>
+    </div>
+
+    {{ with $people.intro }}
+      <blockquote class="chronicle-quote"><p>{{ . }}</p></blockquote>
+    {{ end }}
+
+    <div class="chronicle-cast">
+      {{ range $i, $person := $people.cast }}
+        <article class="chronicle-card">
+          <div class="chronicle-card-head">
+            <span class="chronicle-card-index" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+            <h4 class="chronicle-card-name">{{ $person.name }}</h4>
+            {{ with $person.latin }}<span class="chronicle-card-latin">{{ . }}</span>{{ end }}
+            {{ with $person.role }}<span class="chronicle-card-role">{{ . }}</span>{{ end }}
+          </div>
+          {{ with $person.partner }}
+            <p class="chronicle-card-partner"><span class="chronicle-card-key">伙伴</span>{{ . }}</p>
+          {{ end }}
+          {{ with $person.text }}<p class="chronicle-card-text">{{ . }}</p>{{ end }}
+        </article>
+      {{ end }}
+
+      {{- /* Folded on purpose: the last slot is empty, and reading it should
+             be a small joke rather than a promise. */ -}}
+      <details class="chronicle-hidden">
+        <summary class="chronicle-hidden-summary">
+          <span class="chronicle-hidden-caret" aria-hidden="true">▸</span>
+          <span class="chronicle-hidden-label">{{ $hidden.summary | default "隐藏人物" }}</span>
+          {{ with $hidden.name }}<span class="chronicle-hidden-name">{{ . }}</span>{{ end }}
+          {{ with $hidden.hint }}<span class="chronicle-hidden-hint">{{ . }}</span>{{ end }}
+        </summary>
+        <div class="chronicle-hidden-body">
+          <p class="chronicle-hidden-text">{{ $hidden.text | default "无" }}</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</section>
