@@ -334,10 +334,6 @@ html[data-theme="night"] ::selection {
   background: transparent;
 }
 
-.home-map-status {
-  border-top-color: var(--line);
-}
-
 /* Only the night moon twinkles; the Charizard Valley gate has no pulsing glow. */
 
 .home-map-frame::after {

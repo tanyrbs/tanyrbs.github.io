@@ -66,7 +66,7 @@
 | `data/town.yaml` | 系列短名与「写作计划」列表（`planned`） |
 | `assets/css/pixel.css` | 全站复古像素编辑风样式、顶栏、侧栏、首页分栏与地图样式 |
 | `assets/css/site-theme.css` | 昼夜主题调色板、地图融边覆盖；由 `head.html` 内联进 `<head>`，不单独请求 |
-| `assets/js/town.js` | 全局昼夜状态同步（`[data-map-toggle]` ↔ `[data-map-surface]`）与键盘/触屏热点交互 |
+| `assets/js/town.js` | 全局昼夜状态同步（`[data-map-toggle]` ↔ `[data-map-surface]`）与系统配色跟随 |
 | `static/img/town/town-map-day.jpg` | 同构图白天地图（16:9） |
 | `static/img/town/town-map-night.jpg` | 同构图夜间地图（16:9） |
 

@@ -2,7 +2,6 @@
 // 1. Follows the browser/OS colour scheme by default, and switches day/night
 //    live when the system preference changes, until the visitor picks by hand.
 // 2. Syncs day/night across the whole site and every map surface.
-// 3. Mirrors hovered/focused/tapped building hotspots into the bottom status bar.
 // Without JS the page stays readable on the day layer and every link works natively.
 
 (() => {
@@ -86,97 +85,5 @@
     if (event.newValue !== "day" && event.newValue !== "night") return;
     time = event.newValue;
     paintTime();
-  });
-
-  const card = document.querySelector("[data-home-map]");
-  if (!card) return;
-
-  const frame = card.querySelector(".home-map-frame");
-  const statusTitle = card.querySelector("[data-map-title]");
-  const statusDetail = card.querySelector("[data-map-detail]");
-  const statusLink = card.querySelector("[data-map-link]");
-  const statusCta = card.querySelector("[data-map-cta]");
-  if (!statusTitle || !statusDetail || !statusLink || !statusCta) return;
-
-  const initial = {
-    title: statusTitle.textContent,
-    detail: statusDetail.textContent,
-    cta: statusCta.textContent,
-    href: statusLink.getAttribute("href"),
-  };
-
-  const spots = [...card.querySelectorAll("[data-map-spot]")];
-  if (!spots.length) return;
-
-  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-  let selected = null;
-
-  const paint = (spot) => {
-    if (!spot) {
-      statusTitle.textContent = initial.title;
-      statusDetail.textContent = initial.detail;
-      statusCta.textContent = initial.cta;
-      statusLink.setAttribute("href", initial.href);
-      return;
-    }
-
-    statusTitle.textContent = spot.dataset.title || initial.title;
-    statusDetail.textContent = spot.dataset.detail || initial.detail;
-    statusCta.textContent = spot.dataset.cta || initial.cta;
-    statusLink.setAttribute("href", spot.dataset.href || initial.href);
-  };
-
-  const select = (spot) => {
-    selected = spot;
-    spots.forEach((item) => item.classList.toggle("is-selected", item === spot));
-    paint(spot);
-  };
-
-  const clear = () => {
-    if (!selected) return;
-    select(null);
-  };
-
-  spots.forEach((spot) => {
-    spot.addEventListener("mouseenter", () => {
-      if (canHover.matches) select(spot);
-    });
-
-    spot.addEventListener("focus", () => {
-      if (spot.matches(":focus-visible")) select(spot);
-    });
-
-    spot.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      event.preventDefault();
-      const step = event.key === "ArrowRight" ? 1 : -1;
-      const next = spots[(spots.indexOf(spot) + step + spots.length) % spots.length];
-      next.focus();
-    });
-
-    spot.addEventListener("click", (event) => {
-      if (canHover.matches) return;
-      if (selected !== spot) {
-        event.preventDefault();
-        select(spot);
-      }
-    });
-  });
-
-  if (frame) {
-    frame.addEventListener("mouseleave", () => {
-      if (canHover.matches) clear();
-    });
-  }
-
-  card.addEventListener("focusout", (event) => {
-    if (!card.contains(event.relatedTarget)) clear();
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!selected) return;
-    const target = event.target;
-    if (target instanceof Element && target.closest("[data-map-spot]")) return;
-    clear();
   });
 })();

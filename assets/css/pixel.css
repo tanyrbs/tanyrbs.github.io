@@ -2107,8 +2107,7 @@ body.has-topbar .site-rail {
 }
 
 .map-hotspot:hover::after,
-.map-hotspot:focus-visible::after,
-.map-hotspot.is-selected::after {
+.map-hotspot:focus-visible::after {
   opacity: 1;
 }
 
@@ -2493,43 +2492,6 @@ body.has-topbar .site-rail {
   display: grid;
 }
 
-.home-map-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  border-top: 2px solid var(--px-ink);
-  background: var(--px-paper-2);
-}
-
-.home-map-status-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.home-map-status-title {
-  flex: none;
-  color: var(--px-ink);
-  font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.home-map-status-detail {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .home-btn {
   display: inline-flex;
   flex: none;
@@ -2843,22 +2805,6 @@ body.has-topbar .site-rail {
   .home-map-bar {
     flex-wrap: wrap;
     align-items: flex-start;
-  }
-
-  .home-map-status {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .home-map-status-copy {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .home-map-status-detail {
-    white-space: normal;
   }
 
   .map-label {
