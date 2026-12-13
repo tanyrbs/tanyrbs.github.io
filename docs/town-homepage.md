@@ -1,74 +1,58 @@
-# 首页小镇：白天/夜间俯视地图
+# 小镇地图与全站壳层说明
 
-首页是一张 **16:9 的俯视小镇地图**。白天和夜间是两张独立地图，但四个系列的语义位置一致：
+全站统一使用**复古暖纸像素编辑风**（`assets/css/pixel.css`）：所有页面共享顶部精简横条与左侧紧凑侧边栏，首页不再使用独立双壳层。
 
-| 系列 | 位置 |
-| --- | --- |
-| 强化学习 | 左边房子 |
-| verl 框架解析 | 右边房子 |
-| LLM基础架构 | 研究所 |
-| 随想 | 池塘 |
-| 计划中的系列 | 菜地 |
-| THT | 中央的主角 + 皮卡丘 |
+## 布局与页面职责
+
+- **全局顶栏（`layouts/partials/home-topbar.html`）**：所有页面顶部常驻（约 44px 高、无边框阴影），从左到右依次为：
+  1. 小镇像素屋图标 + `CONVERGING`
+  2. `☀ 白天 / ☾ 夜间` 地图切换按钮（切换状态保存在 `localStorage` 的 `converging-map-time`，**只切换地图图层，不改变全站暖纸底色**）
+  3. `地图` 按钮（跳转至独立宽幅交互地图页 `/map/`）
+  4. 左对齐标语：`一个用文章慢慢长出来的小镇，正在建设中，未完待续~`
+  5. 最右侧建造时间铭牌：`2026 — 至今`
+- **首页 `/`（`layouts/index.html`）**：两栏布局（左侧栏 `224px` + 主展示区，无右侧栏）：
+  1. **首屏左右分栏（`.home-top-split`）**：左侧为 4 排纵向「专题系列」卡片（与地图上下齐平），右侧为 16:9 交互式昼夜小镇地图（`.home-map-card`）。
+  2. **近期更新**：最新 5 篇文章的紧凑索引行。
+  3. **写作计划（`#home-roadmap`）**：读取 `data/town.yaml` 的 `planned`，空时自动隐藏。
+- **独立地图页 `/map/`（`content/map.md` + `layouts/_default/map.html`）**：无右侧栏，宽幅展示完整交互式地图，标题栏带 `← 返回首页`。
+- **侧栏系列 / 分类自动去重**：
+  - 首页 `/`：主区域已展示「专题系列」→ 左侧栏不显示「文章系列」，无右侧栏。
+  - 非文章列表页（`/articles/`、`/archives/`、`/categories/`、`/tags/`、`/search/`、`/about/`、`/map/`）：左侧栏在导航与关于之间展示可点击的「文章系列」框（`sidebar-town.html`）→ 右侧栏自动隐藏「分类」面板（仅保留「最新发布 / 标签」）。
+  - 具体文章与笔记页（`/blog/*`、`/notes/*`）：左侧栏切换为「目录 / 关于」标签页 → 右侧栏自动保留「分类」面板。
+  - 秘密房间 `/secret/`：无右侧栏、左侧栏不显示「文章系列」。
+
+## 昼夜同构图与建筑热点
+
+白天（`static/img/town/town-map-day.jpg`）与夜间（`static/img/town/town-map-night.jpg`）采用**100% 构图重合的 16:9 像素俯视图**，图中已手绘清晰的 `Converging Town` 与 `LLM Lab` 木质告示牌，两图切换时所有建筑、道路、湖泊与标签坐标零偏移。
+
+| 区域 | 对应目标 | 悬浮标签 | 坐标（`$spots` / 热点） |
+| --- | --- | --- | --- |
+| 左上红顶木屋 | 强化学习 | 显示（系列名 + 篇数） | `l:22% t:18% w:20% h:33%` |
+| 右上绿顶工坊 | verl 框架解析 | 显示（系列名 + 篇数） | `l:60% t:16% w:22% h:31%` |
+| 右下石砌天文台 | LLM 基础架构 | 显示（系列名 + 篇数） | `l:66% t:48% w:27% h:32%` |
+| 底部湖泊木栈桥 | 随想 | 显示（系列名 + 篇数） | `l:37% t:72% w:26% h:28%` |
+| 左下篱笆菜地 | 写作计划（`#home-roadmap`） | 无标签（悬停显示浅蓝虚线框） | `l:11% t:60% w:26% h:27%` |
+| 左上角小神社 | 秘密房间（`/secret/`） | **完全隐身**（无标签、无悬停虚线框） | `l:13.5% t:6% w:9.5% h:18%` |
 
 ## 文件分工
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/index.html` | 首页：左栏标题/图例、地图、热点、对话框、系列索引、最新投递、作者卡 |
-| `layouts/partials/series-town.html` | 把文章按 `lectureSeries` 聚合成系列，并计算篇数、最新一篇、系列链接 |
-| `data/town.yaml` | 招牌短名、计划中的系列 |
-| `assets/css/town.css` | 地图布局、热点、对话框、白天/夜间、索引卡片 |
-| `assets/js/town.js` | 白天/夜间切换、热点对话框、移动端底部弹层、键盘方向键 |
-| `static/img/town/town-map-day.jpg` | 白天地图（2000x1125，无 UI） |
-| `static/img/town/town-map-night.jpg` | 夜间地图（2000x1125，无 UI） |
-| `static/img/town/lab-observatory.png` | 额外的研究所/天文台建筑贴图，留给以后的新系列 |
+| `layouts/_default/baseof.html` | 全站统一壳层（顶栏 + 移动栏 + 左侧栏 + 主区 + 条件右侧栏 + 页脚） |
+| `layouts/partials/home-topbar.html` | 全局精简顶栏（图标、昼夜按钮、地图入口、标语、建造时间） |
+| `layouts/partials/home-map-card.html` | 首页与 `/map/` 共用的交互地图卡片、共享昼夜热点与浮动标签 |
+| `layouts/partials/sidebar-town.html` | 非首页/非文章页左侧栏的「文章系列」可跳转卡片 |
+| `layouts/partials/series-town.html` | 按 `lectureSeries` 聚合文章，计算篇数、最新一篇、配色与分类链接 |
+| `layouts/index.html` | 首页（左 4 排专题 + 右地图分栏、近期更新、写作计划） |
+| `layouts/_default/map.html` | 独立宽幅地图页 `/map/` |
+| `data/town.yaml` | 系列短名与「写作计划」列表（`planned`） |
+| `assets/css/pixel.css` | 全站复古像素编辑风样式、顶栏、侧栏、首页分栏与地图样式 |
+| `assets/js/town.js` | 全局昼夜状态同步（`[data-map-toggle]` ↔ `[data-map-surface]`）与键盘/触屏热点交互 |
+| `static/img/town/town-map-day.jpg` | 同构图白天地图（16:9） |
+| `static/img/town/town-map-night.jpg` | 同构图夜间地图（16:9） |
 
-## 地图热点
+## 换图与新增系列
 
-四个系列的热点坐标写在 `layouts/index.html` 的 `$spotsDay` / `$spotsNight` 里。热点用 CSS 变量切换：
-
-```html
-style="--dl:...;--dt:...;--dw:...;--dh:...;--nl:...;--nt:...;--nw:...;--nh:..."
-```
-
-白天用 `--dl/--dt/...`，夜间用 `--nl/--nt/...`。菜地和主角也各有一套昼夜坐标。
-
-热点包括：四个系列、菜地（计划中的系列）、主角（关于）。
-
-## 地图标签
-
-- 房子上方的小牌子：系列名 + 篇数，坐标在 `$labelsDay` / `$labelsNight`。
-- 木牌：白天有 `CONVERGING` 和 `LLM LAB`，夜里有 `CONVERGING` 和 `计划中`。
-- 主角上方有 `THT` 小牌子。
-- 这些标签全部 `pointer-events: none`，不会挡住热点点击。
-
-## 白天 / 夜间
-
-- 默认白天；右上角 `☀ 白天 / ☾ 夜间` 切换，选择存在 `localStorage`。
-- 两张图叠在同一位置，用 CSS `opacity` 切换，不闪。
-- 两张图都是 2000x1125、16:9、无物品栏/时间栏/体力条。
-- 文章页保持暖纸阅读模式。
-
-## 移动端
-
-- 地图在手机上是 `680px` 宽的横向可拖动区域，保留建筑细节。
-- 点建筑出现底部弹层；拖动地图查看右侧。
-- 左栏图例在手机上隐藏，下面的系列索引仍然完整。
-
-## 新增系列
-
-1. 新文章写一个新的 `lectureSeries`；
-2. 把名字加进 `hugo.toml` 的 `seriesOrder`（决定顺序）；
-3. 在 `data/town.yaml` 的 `shortNames` 加短名（可选）；
-4. 地图只画前四个系列；第五个及以后先出现在下面的系列索引里。
-5. 如果新系列需要自己的房子，生成一张新的俯视地图，替换 `town-map-day.jpg` / `town-map-night.jpg`，再更新 `$spotsDay` / `$spotsNight`。
-
-## 头像
-
-- 头像读取 `static/img/avatar-hero.png`，原图直接使用，不重绘、不裁切。
-- 旧头像 `static/img/avatar.JPG` 只作为加载失败时的回退。
-
-## 旧版街道
-
-`town-scene.html`、`town-house.html`、`town-sprite.html` 和 `dojo.png` 等侧视街道文件仍保留在仓库里，但首页已经不再使用，后续可以删掉。
+1. **新增文章系列**：在文章 front matter 填新的 `lectureSeries`，在 `hugo.toml` 的 `seriesOrder` / `seriesColors` 中配置顺序与配色；第 5 个及以后的系列会自动出现在专题列表与分类页中。
+2. **更新小镇地图**：替换 `static/img/town/town-map-day.jpg` 与 `static/img/town/town-map-night.jpg`（保持 16:9 且昼夜构图一致），如建筑位置变化，只需在 `layouts/partials/home-map-card.html` 中同步更新 `$spots` 与 `$labels`。
+3. **历史遗留文件**：早期版本的 `assets/css/town.css` 与 `layouts/partials/town-*.html` 已不再被 `head.html` / `baseof.html` 引用，留作参考，后续可按需清理。

@@ -1,76 +1,93 @@
 # Converging
 
-<https://tanyrbs.github.io/> — THT 的个人博客。内容有两条来源：手写 Markdown 短文，和直接用
-LaTeX 写的笔记（构建时编译成网页）。两者在页面上是**同一套模板**，都汇到
-[/articles/](https://tanyrbs.github.io/articles/) 按系列分组。
+<https://tanyrbs.github.io/> — THT 的个人博客。采用**复古暖纸像素编辑风**统一全站视觉：顶栏全局常驻、左侧紧凑导航与个人名片栏、首页以「专题系列 + 昼夜小镇地图」作为展示入口；内容支持手写 Markdown 短文与 LuaLaTeX 编译笔记，并在页面上统一排版呈现。
 
 ## 页面结构
 
-| 页面 | 内容 |
+| 页面 | 内容与布局 |
 |---|---|
-| 首页 `/` | 最新 8 篇文章卡片 + 右侧栏（最新发布 / 分类 / 标签） |
-| 文章 `/articles/` | 按 `lectureSeries` 分系列框，笔记与短文混排 |
-| 文章页 | 标题横幅 + 正文；侧栏是「目录 / 关于」两个标签页，目录带阅读进度条 |
-| 文章索引 `/archives/` | 按年份归档 |
-| 分类 `/categories/` | 系列一目了然的卡片列表 |
-| 标签 `/tags/` | 标签云 |
-| 搜索 `/search/?q=关键词` | Pagefind 全文搜索，侧栏搜索框提交到这里 |
-| 关于 `/about/` | 个人页（导航里没有入口，可从侧栏关于卡片进） |
+| 全局顶栏 | 所有页面顶部常驻：小镇图标 + `CONVERGING`、白天/夜间地图切换、「地图」按钮、建造标语与 `2026 — 至今` |
+| 首页 `/` | 两栏布局（保留左侧栏、无右侧栏）：首屏左 4 排「专题系列」+ 右交互式昼夜小镇地图；下方为「近期更新」与「写作计划」 |
+| 小镇大图 `/map/` | 独立宽幅交互式小镇地图（由顶栏「地图」按钮进入），无右侧栏，带 `← 返回首页` |
+| 文章 `/articles/` | 按 `lectureSeries` 分系列框展示全部文章；左侧栏附带可跳转「文章系列」框，右侧栏仅显示「最新发布 / 标签」（自动去重） |
+| 文章页 | 标题横幅 + 衬线正文 + 系列进度条与上下篇导航；左侧栏切换为「目录 / 关于」标签页（带阅读进度条），右侧栏保留「最新发布 / 分类 / 标签」 |
+| 文章索引 `/archives/` | 按年份归档（多于 1 个年份时自动显示年份跳转条） |
+| 分类 `/categories/` | 按系列汇总的卡片列表 |
+| 标签 `/tags/` | 标签索引 |
+| 搜索 `/search/?q=关键词` | Pagefind 全文检索，左侧栏搜索框直接提交到这里 |
+| 关于 `/about/` | 个人信息与联系方式（Email / GitHub / X） |
+| 秘密房间 `/secret/` | 隐藏日记页（不入导航、RSS、sitemap 与站内搜索）；仅持有密钥者可在浏览器内存中解密阅读，地图左上角小神社埋有无标识入口 |
 
-`/blog/` 和 `/notes/` 是两条内容来源各自的列表页，导航里不再露出，但链接可访问。
+`/blog/` 和 `/notes/` 是两条内容来源各自的列表页，导航里不露出但链接可访问。
 
-窄屏（≤960px，或浏览器放大到该宽度）自动切到单栏：顶部是「☰ + 站点名 + 搜索」的黑色工具栏，
-左侧栏收进抽屉。
+窄屏（≤960px）自动切到单栏：顶部展示移动工具栏（`☰ + 站点名 + 搜索`），左侧栏收进抽屉。
 
 ## 目录结构
 
-```
+```text
 archetypes/            hugo new 用的文章骨架（blog.md）
-assets/css/            main.css（站点骨架）、lecture.css（文章模板）、latex-note.css（LaTeX 正文）
-assets/js/site.js      侧栏抽屉、目录/关于标签切换、阅读进度
+assets/css/            main.css（基础骨架）、lecture.css（文章排版）、latex-note.css（LaTeX 正文）、pixel.css（全站复古像素视觉层）
+assets/js/             site.js（抽屉/目录/进度/字数统计）、town.js（昼夜地图切换与热点联动）、secret.js（Web Crypto AES-256-GCM 内存解密）
 content/
-  blog/                Markdown 短文（每条一个 .md）
-  notes/               每条一个目录，index.md 由脚本生成，不要手改
-  articles.md          合并列表页，layout 指到 layouts/_default/articles.html
+  blog/                Markdown 短文（每篇一个 .md）
+  notes/               LaTeX 笔记构建产物目录（由脚本生成，不要手改）
+  articles.md          合并文章列表页
+  archives.md          按年份归档页
+  map.md               独立宽幅小镇地图页（/map/）
+  secret.md            隐藏加密日记页（/secret/，禁用 sitemap/RSS/搜索）
+  search.md            全文搜索页
+  about.md             关于页
+data/town.yaml         小镇短名与首页「写作计划」条目（planned）
 latex/<slug>/          LaTeX 笔记源文件：main.tex + preamble.tex + figures/
 layouts/
-  _default/            single（正文）、list、articles、archives、terms、search、rss、404
-  partials/            baseof 用到的：nav、profile、sidebar-tabs、article-toc、right-rail…
+  _default/            baseof、single、list、articles、archives、terms、search、map、secret、rss、404
+  partials/            head、home-topbar、nav、profile、profile-body、sidebar-tabs、sidebar-town、home-map-card、right-rail、series-town、series-palette…
   shortcodes/          lecture-box（四种彩色盒子）
-scripts/latex/         compile.mjs（TeX → HTML）、postprocess.mjs（清洗 + KaTeX + frontmatter）
-scripts/hugo.mjs       跨平台调用 Hugo
-docs/                  历史调研（Quartz 分析、LaTeX 发布方案），不参与构建
+scripts/
+  hugo.mjs             跨平台调用 Hugo
+  verify.mjs           L1 本地校验门禁（脚本语法、LaTeX %! 头、目录边界、Hugo 构建、可选 Pagefind）
+  latex/               compile.mjs（TeX → HTML）、postprocess.mjs（清洗 + KaTeX + frontmatter）、new-note.mjs
+  secret/seal.mjs      本地日记加密脚本（PBKDF2-SHA256 600k + AES-256-GCM）
+secret-src/            本地秘密日记明文目录（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
+static/
+  img/town/            同构图白天/夜间小镇地图（town-map-day.jpg / town-map-night.jpg）
+  secret/vault.json    加密后的秘密房间密文（仅含随机盐、IV 与密文，无任何明文）
+docs/                  设计与技术调研文档（不参与构建）
 ```
 
 ## 常用命令
 
 ```bash
-npm ci                     # 首次：装 KaTeX 等构建依赖
+npm ci                                              # 首次安装构建依赖（KaTeX 等）
 
 node scripts/hugo.mjs new content/blog/my-post.md   # 按骨架新建 Markdown 文章
-npm run note:new -- <slug> --title "标题"           # 新建 LaTeX 笔记骨架
-node scripts/hugo.mjs server -D                     # 本地预览 http://localhost:1313
+npm run note:new -- <slug> --title "标题"            # 新建 LaTeX 笔记骨架
+npm run serve                                       # 本地预览 http://localhost:1313
 
-npm run notes              # 编译 latex/ 下的笔记 + 渲染公式，生成 content/notes 与 assets/notes
-npm run site               # hugo --minify --gc
-npm run search             # pagefind 建索引
-npm run publish            # 上面三步一起
+npm run notes                                       # 编译 latex/ 下的笔记 + KaTeX 转 MathML
+npm run site                                        # hugo --minify --gc
+npm run search                                      # pagefind 建搜索索引
+npm run verify                                      # 本地校验门禁（语法 + %! 头 + 目录边界 + Hugo 构建）
+npm run verify:full                                 # 完整校验（含 Pagefind 搜索索引）
+npm run publish                                     # notes + site + search 一键构建
+npm run secret:seal                                 # 本地加密 secret-src/diary.md → static/secret/vault.json
 ```
 
-Windows 上 Hugo 不在 PATH 时 `scripts/hugo.mjs` 会自动去 `../tools/hugo/hugo.exe` 找；
-也可以设环境变量 `HUGO`。
+Windows 上 Hugo 不在 PATH 时，`scripts/hugo.mjs` 会自动查找 `../tools/hugo/hugo.exe`；也可通过环境变量 `HUGO` 指定路径。
 
-## 站点设置（hugo.toml）
+## 站点设置（`hugo.toml`）
 
 | 键 | 作用 |
 |---|---|
-| `title` | 站点名，侧栏顶部、顶栏、浏览器标签页、RSS 都用它 |
+| `title` | 站点名（侧栏顶部、顶栏、浏览器标签页、RSS） |
 | `params.author` | 作者名（关于卡片） |
-| `params.tagline` | 侧栏与顶栏那一行标语 |
-| `params.affiliation` / `affiliationSecondary` | 关于卡片里显示的两行学校/机构 |
-| `params.email` / `github` / `wechat` | 关于卡片的三个图标链接 |
-| `params.avatar` | 头像，放 `static/img/` |
-| `params.seriesOrder` | `/articles/` 里系列框的显示顺序，未列出的按名字排在最后 |
+| `params.tagline` | 侧栏品牌块标语 |
+| `params.homeIntro` | 站点简介 |
+| `params.affiliation` / `affiliationSecondary` | 关于卡片两行学校/机构 |
+| `params.email` / `github` / `x` / `wechat` | 关于卡片的四个图标链接（邮箱 / GitHub / X / 微信） |
+| `params.avatar` | 侧栏像素头像（位于 `static/img/`） |
+| `params.seriesOrder` | 首页与 `/articles/` 中系列的展示顺序，未列出的排在后面 |
+| `params.seriesColors` | 各系列主题色（`color` / `soft` / `border`） |
 
 ## 内容模型
 
@@ -81,20 +98,20 @@ Windows 上 Hugo 不在 PATH 时 `scripts/hugo.mjs` 会自动去 `../tools/hugo/
 | 公式 | `$...$` / `$$...$$`，构建期转 MathML | 原生 LaTeX，构建期转 MathML |
 | 适合 | 随笔、教程、少量公式 | 公式密集、要出 PDF、已在 Overleaf 里写 |
 
-页面零 JS 渲染公式：两种来源最后都是 KaTeX 的 MathML 输出，不加载 MathJax/KaTeX 运行时。
+页面零 JS 渲染公式：两种来源构建产物均为 KaTeX MathML，不加载 MathJax/KaTeX 运行时。
 
 ### 分组：系列、分类、标签
 
-`/articles/` 按 `lectureSeries` 分框：
+`/articles/` 与首页「专题系列」按 `lectureSeries` 聚合：
 
 ```yaml
 lectureSeries: "强化学习"     # 系列名，就是分组键
-lectureNumber: 2              # 框内排序
-categories: ["强化学习"]       # 右侧栏「分类」
+lectureNumber: 2              # 系列内排序
+categories: ["强化学习"]       # 分类页与文章页右侧栏「分类」
 tags: ["PPO", "GAE"]          # 右侧栏「标签」
 ```
 
-LaTeX 笔记写在 `main.tex` 开头的 `%!` 注释里：
+LaTeX 笔记元数据写在 `main.tex` 顶部的 `%!` 注释中：
 
 ```latex
 %! title: 梯度、策略梯度与 PPO
@@ -106,9 +123,7 @@ LaTeX 笔记写在 `main.tex` 开头的 `%!` 注释里：
 %! description: 一句话摘要，用于列表与搜索。
 ```
 
-没有系列的文章会进「未分类」框，不会消失。**新增一个系列**只要给内容填上新的
-`lectureSeries`，推上去自动生成系列框、`/categories/<系列>/` 分类页、`/tags/<标签>/`
-标签页——不需要注册任何东西。
+新增系列时直接填入新的 `lectureSeries`，推送后会自动生成系列卡片、`/categories/<系列>/` 与 `/tags/<标签>/`，无需额外注册。
 
 ## 写一篇 Markdown 短文
 
@@ -116,79 +131,35 @@ LaTeX 笔记写在 `main.tex` 开头的 `%!` 注释里：
 node scripts/hugo.mjs new content/blog/rope.md
 ```
 
-生成的骨架（`archetypes/blog.md`）：
-
-```yaml
----
-title: "rope"
-date: 2026-11-22T21:40:00+08:00
-lastmod: 2026-11-22T21:40:00+08:00
-draft: true
-slug: "rope"
-articleStyle: "lecture"     # 套用这套模板
-lectureSeries: ""
-lectureNumber: 0
-subtitle: ""
-description: "一句话摘要"
-summary: "更完整的摘要，用于 RSS 与首页卡片"
-categories: []
-tags: []
----
-```
-
-正文里可用的四种彩色盒子：
+正文可用的四种彩色盒子（`layouts/shortcodes/lecture-box.html`）：
 
 ```markdown
-{{</* lecture-box kind="summary" title="本文摘要" */>}}橙色：摘要{{</* /lecture-box */>}}
-{{</* lecture-box kind="definition" title="定义 · RoPE" */>}}绿色：定义{{</* /lecture-box */>}}
-{{</* lecture-box kind="analysis" title="分析" */>}}蓝色：推导{{</* /lecture-box */>}}
-{{</* lecture-box kind="remark" title="备注" */>}}棕色：备注{{</* /lecture-box */>}}
+{{</* lecture-box kind="summary" title="本文摘要" */>}}摘要{{</* /lecture-box */>}}
+{{</* lecture-box kind="definition" title="定义 · RoPE" */>}}定义{{</* /lecture-box */>}}
+{{</* lecture-box kind="analysis" title="分析" */>}}推导{{</* /lecture-box */>}}
+{{</* lecture-box kind="remark" title="备注" */>}}备注{{</* /lecture-box */>}}
 ```
 
-写完后把 `draft` 改 `false`，`git push` 即可。
+完成后将 `draft` 设为 `false`，运行 `npm run verify` 确认无误后推送即可。
 
-## 发布一篇新笔记
+## 发布一篇 LaTeX 笔记
 
-### 三步走（不需要本地装 TeX）
+### 三步走（无需本地装 TeX）
 
 ```bash
 # 1) 生成骨架：latex/<slug>/{main.tex,preamble.tex,figures/}
 npm run note:new -- rl-dpo --title "DPO 推导" --series "强化学习" --number 3 \
      --tags "强化学习,DPO" --description "一句话摘要"
 
-# 2) 把 Overleaf 里的正文贴进 main.tex（保留文件顶部的 %! 元数据）
+# 2) 将 Overleaf 正文贴入 main.tex（保留顶部 %! 元数据）
 
-# 3) 推送，CI 用 texlive 容器编译并部署（约 2–4 分钟）
+# 3) 推送，CI 在 texlive 容器内编译并部署（约 2–4 分钟）
 git add latex/rl-dpo && git commit -m "add note: rl-dpo" && git push
 ```
 
-`npm run note:new` 只生成文件，不编译；生成的 `preamble.tex` 是通用数学模板
-（ctexart + amsmath + thmtools + 定理/定义/注环境），需要别的宏包直接往里加。
-
-想本地看效果（需要装 TeX Live + Node）：
-
-```bash
-npm ci
-npm run publish      # 编译 + 构建 + 搜索索引
-npm run serve        # http://localhost:1313 实时预览
-```
-
-### 在 Overleaf 里怎么写
-
-- 模板就是 `scripts/latex/template/main.tex` + `preamble.tex`，Overleaf 里直接用这两份；
-- 写完从 Overleaf 下载 `main.tex`（和改过的 `preamble.tex`），覆盖 `latex/<slug>/` 里的同名文件；
-- 图片放 `latex/<slug>/figures/`，正文用 `\includegraphics{figures/x.png}`；
-- **不要删 `main.tex` 顶部的 `%!` 注释**——标题、日期、系列、标签都从这几行读。
-
-## 写一篇 LaTeX 笔记
-
-1. 复制 `latex/rl-grpo/` 改名，改 `main.tex` 顶部的 `%!` 元数据与 `preamble.tex`；
-2. 图片放同目录 `figures/`，用 `\includegraphics{figures/x.png}` 引用；
-3. `npm run publish` 本地看效果，或直接推上去让 CI 编译。
-
 构建管线：
 
-```
+```text
 latex/<slug>/main.tex
    │ make4ht -l -f html5 … "mathjax"      （中文必须 LuaLaTeX）
    ▼ latex-out/<slug>/body.raw.html
@@ -201,39 +172,50 @@ latex/<slug>/main.tex
    ▼ public/ → pagefind → GitHub Pages
 ```
 
+## 秘密房间（本地加密日记）
+
+`/secret/` 是一个纯前端解密的私密日记房间，不出现在导航、RSS、`sitemap.xml` 与站内搜索结果中；地图左上角小神社埋有**无标签隐藏入口**。
+
+- **加密方式**：`PBKDF2-SHA256`（600,000 次迭代 + 16 字节随机盐）+ `AES-256-GCM`（12 字节随机 IV），本地图片会自动 Base64 内联进密文。
+- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`（由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
+
+更新日记流程：
+
+```bash
+# 1) 首次运行会自动生成本地模板 secret-src/diary.md
+npm run secret:seal
+
+# 2) 编辑 secret-src/diary.md（私密图片可放 secret-src/images/ 并用相对路径引用）
+
+# 3) 再次运行并输入强密钥（屏幕隐藏为 *），通过解密自检后生成 static/secret/vault.json
+npm run secret:seal
+
+# 4) 只提交并推送密文
+git add static/secret/vault.json && git commit -m "update secret room" && git push
+```
+
 ## 部署
 
-`.github/workflows/pages.yml` 两个 job：
+`.github/workflows/pages.yml` 包含两个 job：
 
-1. `notes`：在 `texlive/texlive` 容器里把每个 `.tex` 编译成 HTML 片段；
-2. `build`：`npm ci` → KaTeX 渲染 → Hugo → Pagefind → 上传 artifact → 部署。
-
-仓库 **Settings → Pages → Source** 选 **GitHub Actions**。推送 main 后大约 2–4 分钟上线。
+1. `notes`：在 `texlive/texlive` 容器里把每个 `.tex` 编译为 HTML 片段；
+2. `build`：`npm ci` → KaTeX 渲染 → Hugo 构建 → Pagefind 建索引 → 部署到 GitHub Pages。
 
 ## 已知坑
 
-**tex4ht 的版本差异会改变公式包裹标签。** 本地 TeX Live 把行间公式包成
-`<div class='mathjax-block'>`，CI 容器里的 make4ht 包成 `<span class='mathjax-block'>`，
-环境型公式又是 `<span class='mathjax-env mathjax-align*'>`，属性引号还可能省略。
-`postprocess.mjs` 这几种都匹配；**转换完还会自检**，产物里残留 `mathjax-*` 或原始
-`\(` / `\[` 就让构建失败，不会把裸公式发布出去。
-
-**中文必须走 LuaLaTeX。** `make4ht -x`（XeLaTeX）和 pdfLaTeX 会静默丢掉中文正文，
-`compile.mjs` 会统计产物里的汉字数量，不过关就报错。
-
-**生成物不要手改。** `latex-out/`、`assets/notes/`、`static/notes/`、`content/notes/*/`
-都由脚本重建，已在 `.gitignore` 里。
+- **tex4ht 版本差异会改变公式包裹标签**：`postprocess.mjs` 兼容本地与 CI 容器的不同标签形式，并在转换后自检——产物残留 `mathjax-*` 或原始 `\(` / `\[` 时直接报错阻断发布。
+- **中文必须走 LuaLaTeX**：`make4ht -x`（XeLaTeX）和 pdfLaTeX 会静默丢弃中文正文，`compile.mjs` 会统计汉字数量防漏。
+- **不要手改生成目录**：`latex-out/`、`assets/notes/`、`static/notes/`、`content/notes/*/`、`public/`、`resources/_gen/` 均由脚本自动重建。
 
 ## 依赖
 
 - Hugo Extended 0.162+
 - Node 20+（`scripts/*.mjs`，KaTeX 走 npm）
-- TeX Live（含 `make4ht`/tex4ht），仅本地写 LaTeX 笔记时需要——只在 CI 上编译也可以
+- TeX Live（含 `make4ht`/tex4ht），仅本地编译 LaTeX 笔记时需要——可只交给 CI 编译
 
 ## 文档
 
-`docs/` 是历史调研，不参与构建：
-
-- [docs/latex-native-publishing.md](docs/latex-native-publishing.md)——为什么用 make4ht，lwarp / LaTeXML / Pandoc 的实测对比
-- [docs/quartz-inspired-roadmap.md](docs/quartz-inspired-roadmap.md)——Quartz 的可迁移思路分析
-- [docs/town-homepage.md](docs/town-homepage.md)——首页小镇：一个系列一座房子、白天/夜间、怎么加新系列
+- [docs/town-homepage.md](docs/town-homepage.md) — 全局顶栏、首页分栏与同构图昼夜小镇地图说明
+- [docs/latex-native-publishing.md](docs/latex-native-publishing.md) — make4ht 与 lwarp / LaTeXML / Pandoc 的实测对比
+- [docs/quartz-inspired-roadmap.md](docs/quartz-inspired-roadmap.md) — Quartz 可迁移思路分析
+- [AGENTS.md](AGENTS.md) — 仓库不变量与本地校验门禁说明
