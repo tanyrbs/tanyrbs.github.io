@@ -8,6 +8,13 @@ Shared rules for every agent (Antigravity coordinator or dispatched DS/OpenCode 
 - **Preserve LaTeX note metadata & engine**: Keep the leading `%!` comment header (`title`, `slug`, etc.) in `latex/<slug>/main.tex` intact. Chinese LaTeX notes compile via LuaLaTeX (`npm run notes`), not XeLaTeX/pdfLaTeX.
 - **Windows PowerShell 5.1 shell**: Quote paths containing spaces, chain commands with `;` (not `&&`/`||`), and pass multiline text via files (`--spec-file`, `--body-file`) rather than heredocs.
 
+## Delivery: Every Change Ends With a Push
+
+- **Commit and push in the same session**: once `npm run verify` is green, `git commit` and `git push origin main` immediately. The site is deployed from `main`, so an unpushed working-tree edit counts as unfinished work — never hand over with uncommitted source changes.
+- **Commit style**: English imperative subject, ≤72 chars, optional `fix:` / `feat:` / `docs:` prefix (e.g. `fix: shrink town resident sprite and show one per theme`); one logical change per commit.
+- **No history rewriting**: never force-push `main`. If the push is rejected, rebase onto `origin/main`, re-run `npm run verify`, then push again.
+- **Report the result**: include the pushed commit hash (and the CI outcome when available) in the final message.
+
 ## Antigravity vs DS Orchestration Boundaries
 
 Follow the global quota-first skill (`~/.gemini/config/skills/ds-orchestration/SKILL.md`) with these repo-specific boundaries:
