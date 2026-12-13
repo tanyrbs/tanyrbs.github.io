@@ -23,12 +23,15 @@
 -}}
 
 <section class="home-map-card{{ if $isFullMap }} home-map-card-large{{ else }} home-map-card-compact{{ end }}" data-home-map data-map-surface data-map-time="day" aria-label="Converging 小镇地图">
+  {{- /* The compact homepage card has no title bar. It is omitted from the
+         markup instead of hidden with CSS, so a missing, stale or blocked
+         stylesheet can never bring the bar back. */ -}}
+  {{ if $isFullMap }}
   <div class="home-map-bar">
     <span class="home-map-heading">CONVERGING TOWN</span>
-    {{ if $isFullMap }}
-      <a class="home-map-action" href="{{ site.Home.RelPermalink }}">← 返回首页</a>
-    {{ end }}
+    <a class="home-map-action" href="{{ site.Home.RelPermalink }}">← 返回首页</a>
   </div>
+  {{ end }}
 
   <div class="home-map-frame">
     <img class="home-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}" alt="Converging 小镇白天地图" width="2000" height="1125">

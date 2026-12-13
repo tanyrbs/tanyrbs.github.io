@@ -1,7 +1,10 @@
 /* ============================================================
    Site-wide day/night theme
-   Loaded after pixel.css. Night uses a separate midnight palette
-   instead of inverting the warm daylight theme.
+   Inlined into <head> by layouts/partials/head.html, after
+   pixel.css. Night uses a separate midnight palette instead of
+   inverting the warm daylight theme. It stays inline so the
+   palette travels with the document: a cached or half-deployed
+   page can never end up running without its theme.
    ============================================================ */
 
 :root {
@@ -176,6 +179,7 @@ html[data-theme="night"] .read-more,
 html[data-theme="night"] .year-nav a,
 html[data-theme="night"] .secret-key-mark,
 html[data-theme="night"] .map-label,
+html[data-theme="night"] .map-expand-btn,
 html[data-theme="night"] .home-btn,
 html[data-theme="night"] .home-series-card,
 html[data-theme="night"] .home-recent {
@@ -308,10 +312,6 @@ html[data-theme="night"] ::selection {
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.home-map-card-compact .home-map-bar {
-  display: none;
 }
 
 .home-map-bar {

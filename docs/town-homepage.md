@@ -6,7 +6,7 @@
 
 - **全局顶栏（`layouts/partials/home-topbar.html`）**：所有页面顶部常驻（约 44px 高、无边框阴影），从左到右依次为：
   1. 小镇像素屋图标 + `CONVERGING`
-  2. `☀ 白天 / ☾ 夜间` 地图切换按钮（切换状态保存在 `localStorage` 的 `converging-map-time`，**只切换地图图层，不改变全站暖纸底色**）
+  2. `☀ 白天 / ☾ 夜间` **全站主题**切换按钮：默认跟随系统 `prefers-color-scheme`，点击后手动选择写入 `localStorage` 的 `converging-site-theme` 并优先于系统（旧键 `converging-map-time` / `converging-town-theme` 兼容读取）。切换同时改变 `<html data-theme>`、页面底色与地图图层
   3. `地图` 按钮（跳转至独立宽幅交互地图页 `/map/`）
   4. 左对齐标语：`一个用文章慢慢长出来的小镇，正在建设中，未完待续~`
   5. 最右侧建造时间铭牌：`2025.01 — 至今`
@@ -20,6 +20,12 @@
   - 非文章列表页（`/articles/`、`/archives/`、`/categories/`、`/tags/`、`/search/`、`/about/`、`/map/`）：左侧栏在导航与关于之间展示可点击的「文章系列」框（`sidebar-town.html`）→ 右侧栏自动隐藏「分类」面板（仅保留「最新发布 / 标签」）。
   - 具体文章与笔记页（`/blog/*`、`/notes/*`）：左侧栏切换为「目录 / 关于」标签页 → 右侧栏自动保留「分类」面板。
   - 秘密房间 `/secret/`：无右侧栏、左侧栏不显示「文章系列」。
+
+## 昼夜主题的加载方式
+
+主题调色板在 `assets/css/site-theme.css`，但**不以外链形式加载**：`layouts/partials/head.html` 用 `resources.Get … | minify` 把它内联进 `<head>`（排在 `pixel.css` 之后，层叠顺序不变）。这样浏览器即使拿到的是一份旧 HTML、或部署窗口期某个指纹化 CSS 文件 404，夜间配色也不会单独丢失，不会出现「按钮显示夜间、页面还是暖纸白」的半主题状态。
+
+同一条"不要只靠 CSS 兜底"的约定：首页的精简地图卡片**在模板里就不输出** `.home-map-bar`，只有 `/map/` 的宽幅卡片才有那条 `CONVERGING TOWN` 标题栏（不再用 `.home-map-card-compact .home-map-bar { display: none }` 去隐藏）。
 
 ## 昼夜同构图与建筑热点
 
@@ -47,6 +53,7 @@
 | `layouts/_default/map.html` | 独立宽幅地图页 `/map/` |
 | `data/town.yaml` | 系列短名与「写作计划」列表（`planned`） |
 | `assets/css/pixel.css` | 全站复古像素编辑风样式、顶栏、侧栏、首页分栏与地图样式 |
+| `assets/css/site-theme.css` | 昼夜主题调色板、地图融边覆盖；由 `head.html` 内联进 `<head>`，不单独请求 |
 | `assets/js/town.js` | 全局昼夜状态同步（`[data-map-toggle]` ↔ `[data-map-surface]`）与键盘/触屏热点交互 |
 | `static/img/town/town-map-day.jpg` | 同构图白天地图（16:9） |
 | `static/img/town/town-map-night.jpg` | 同构图夜间地图（16:9） |

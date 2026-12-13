@@ -6,7 +6,7 @@
 
 | 页面 | 内容与布局 |
 |---|---|
-| 全局顶栏 | 所有页面顶部常驻：小镇图标 + `CONVERGING`、白天/夜间地图切换、「地图」按钮、建造标语与 `2025.01 — 至今` |
+| 全局顶栏 | 所有页面顶部常驻：小镇图标 + `CONVERGING`、全站白天/夜间主题切换（默认跟随系统）、「地图」按钮、建造标语与 `2025.01 — 至今` |
 | 首页 `/` | 两栏布局（保留左侧栏、无右侧栏）：首屏左 4 排「专题系列」+ 右交互式昼夜小镇地图；下方为「近期更新」与「写作计划」 |
 | 小镇大图 `/map/` | 独立宽幅交互式小镇地图（由顶栏「地图」按钮进入），无右侧栏，带 `← 返回首页` |
 | 文章 `/articles/` | 按 `lectureSeries` 分系列框展示全部文章；左侧栏附带可跳转「文章系列」框，右侧栏仅显示「最新发布 / 标签」（自动去重） |
@@ -26,8 +26,8 @@
 
 ```text
 archetypes/            hugo new 用的文章骨架（blog.md）
-assets/css/            main.css（基础骨架）、lecture.css（文章排版）、latex-note.css（LaTeX 正文）、pixel.css（全站复古像素视觉层）
-assets/js/             site.js（抽屉/目录/进度/字数统计）、town.js（昼夜地图切换与热点联动）、secret.js（Web Crypto AES-256-GCM 内存解密）
+assets/css/            main.css（基础骨架）、lecture.css（文章排版）、latex-note.css（LaTeX 正文）、pixel.css（全站复古像素视觉层）、site-theme.css（昼夜主题调色板，由 head.html 内联进文档）
+assets/js/             site.js（抽屉/目录/进度/字数统计）、town.js（全站昼夜主题与地图图层同步）、secret.js（Web Crypto AES-256-GCM 内存解密）
 content/
   blog/                Markdown 短文（每篇一个 .md）
   notes/               LaTeX 笔记构建产物目录（由脚本生成，不要手改）

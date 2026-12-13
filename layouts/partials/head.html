@@ -52,8 +52,11 @@
   {{ end }}
   {{ $pixelCSS := resources.Get "css/pixel.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $pixelCSS.RelPermalink }}" integrity="{{ $pixelCSS.Data.Integrity }}">
-  {{ $themeCSS := resources.Get "css/site-theme.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $themeCSS.RelPermalink }}" integrity="{{ $themeCSS.Data.Integrity }}">
+  {{/* The day/night theme is inlined instead of linked: the palette and the
+       map frame overrides must never be able to go missing while the rest of
+       the page loads (stale document, half-finished deploy, blocked request). */}}
+  {{ $themeCSS := resources.Get "css/site-theme.css" | minify }}
+  <style>{{ $themeCSS.Content | safeCSS }}</style>
   {{ $townJS := resources.Get "js/town.js" | minify | fingerprint }}
   <script src="{{ $townJS.RelPermalink }}" integrity="{{ $townJS.Data.Integrity }}" defer></script>
   {{ if eq .Layout "secret" }}
