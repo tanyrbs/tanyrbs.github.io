@@ -1,28 +1,33 @@
 // Site theme controller:
-// 1. Syncs day/night across the whole site and every map surface.
-// 2. Mirrors hovered/focused/tapped building hotspots into the bottom status bar.
+// 1. Follows the browser/OS colour scheme by default, and switches day/night
+//    live when the system preference changes, until the visitor picks by hand.
+// 2. Syncs day/night across the whole site and every map surface.
+// 3. Mirrors hovered/focused/tapped building hotspots into the bottom status bar.
 // Without JS the page stays readable on the day layer and every link works natively.
 
 (() => {
   const STORAGE_KEY = "converging-site-theme";
   const surfaces = [...document.querySelectorAll("[data-map-surface]")];
   const toggles = [...document.querySelectorAll("[data-map-toggle]")];
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const readStored = () => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem("converging-map-time")
+        || localStorage.getItem("converging-town-theme");
+      if (stored === "day" || stored === "night") return stored;
+    } catch {
+      // Private mode: nothing is persisted.
+    }
+    return null;
+  };
 
   const readTime = () => {
+    // The inline script in <head> already resolved precedence; trust it.
     const initial = document.documentElement.dataset.theme;
     if (initial === "day" || initial === "night") return initial;
-
-    try {
-      const current = localStorage.getItem(STORAGE_KEY);
-      if (current === "day" || current === "night") return current;
-      const mapTime = localStorage.getItem("converging-map-time");
-      if (mapTime === "day" || mapTime === "night") return mapTime;
-      const legacy = localStorage.getItem("converging-town-theme");
-      if (legacy === "day" || legacy === "night") return legacy;
-    } catch {
-      // Private mode: fall through to default.
-    }
-    return "day";
+    return readStored() || (darkQuery.matches ? "night" : "day");
   };
 
   let time = readTime();
@@ -60,6 +65,20 @@
         }
       });
     });
+  }
+
+  // Follow the OS/browser colour scheme live, until the visitor picks a theme
+  // with the toggle (an explicit choice always wins over the system setting).
+  const followSystemScheme = (event) => {
+    if (readStored()) return;
+    time = event.matches ? "night" : "day";
+    paintTime();
+  };
+
+  if (typeof darkQuery.addEventListener === "function") {
+    darkQuery.addEventListener("change", followSystemScheme);
+  } else if (typeof darkQuery.addListener === "function") {
+    darkQuery.addListener(followSystemScheme);
   }
 
   window.addEventListener("storage", (event) => {

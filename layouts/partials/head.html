@@ -9,16 +9,23 @@
   <meta name="color-scheme" content="light dark">
   <script>
     (() => {
-      let theme = "day";
+      // Precedence: explicit choice saved by the toggle, then the browser/OS
+      // colour scheme, then day. Runs before the stylesheets so no flash.
+      let theme = null;
       try {
         theme = localStorage.getItem("converging-site-theme")
           || localStorage.getItem("converging-map-time")
-          || localStorage.getItem("converging-town-theme")
-          || "day";
+          || localStorage.getItem("converging-town-theme");
       } catch {
-        // Private mode: keep the day theme.
+        // Private mode: fall back to the browser preference.
       }
-      theme = theme === "night" ? "night" : "day";
+      if (theme !== "day" && theme !== "night") {
+        try {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+        } catch {
+          theme = "day";
+        }
+      }
       document.documentElement.dataset.theme = theme;
       document.documentElement.style.colorScheme = theme === "night" ? "dark" : "light";
       const color = document.querySelector('meta[name="theme-color"]');
