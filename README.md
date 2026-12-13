@@ -85,7 +85,7 @@ Windows 上 Hugo 不在 PATH 时，`scripts/hugo.mjs` 会自动查找 `../tools/
 | `params.homeIntro` | 站点简介 |
 | `params.affiliation` / `affiliationSecondary` | 关于卡片两行学校/机构 |
 | `params.email` / `github` / `x` / `wechat` | 关于卡片的四个图标链接（邮箱 / GitHub / X / 微信） |
-| `params.avatar` | 侧栏像素头像（位于 `static/img/`） |
+| `params.avatar` | 侧栏关于卡片头像（600×600 方图，位于 `static/img/`） |
 | `params.seriesOrder` | 首页与 `/articles/` 中系列的展示顺序，未列出的排在后面 |
 | `params.seriesColors` | 各系列主题色（`color` / `soft` / `border`） |
 
