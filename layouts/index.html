@@ -6,34 +6,28 @@
   {{- with site.GetPage "/articles" -}}{{- $articlesURL = .RelPermalink -}}{{- end -}}
 
   <div class="home-showcase">
-    <div class="home-top-split">
-      <section class="home-section home-split-series" aria-labelledby="home-series-title">
-        <div class="home-section-head">
-          <h2 id="home-series-title">专题系列</h2>
-          <a href="{{ "categories/" | relLangURL }}">全部分类 →</a>
-        </div>
-        <div class="home-series-grid">
-          {{ range $series }}
-            <a class="home-series-card" href="{{ .href }}" {{ .pal.styleAttr }}>
-              <span class="home-series-top">
-                <span class="home-series-idx">{{ printf "%02d" .index }}</span>
-                <h3 class="home-series-name">{{ .name }}</h3>
-                <span class="home-series-meter" aria-hidden="true">
-                  {{- $filled := cond (gt .count 5) 5 .count -}}
-                  {{- range seq 1 5 -}}<i{{ if le . $filled }} class="on"{{ end }}></i>{{- end -}}
-                </span>
-                <span class="home-series-count">{{ .count }} 篇</span>
-              </span>
-              <span class="home-series-latest">最新 · {{ .latest.Title }}</span>
-            </a>
-          {{ end }}
-        </div>
-      </section>
-
-      <div class="home-split-map">
-        {{ partial "home-map-card.html" (dict "page" . "isFullMap" false) }}
+    <section class="home-section" aria-labelledby="home-series-title">
+      <div class="home-section-head">
+        <h2 id="home-series-title">专题系列</h2>
+        <a href="{{ "categories/" | relLangURL }}">全部分类 →</a>
       </div>
-    </div>
+      <div class="home-series-grid">
+        {{ range $series }}
+          <a class="home-series-card" href="{{ .href }}" {{ .pal.styleAttr }}>
+            <span class="home-series-top">
+              <span class="home-series-idx">{{ printf "%02d" .index }}</span>
+              <h3 class="home-series-name">{{ .name }}</h3>
+              <span class="home-series-meter" aria-hidden="true">
+                {{- $filled := cond (gt .count 5) 5 .count -}}
+                {{- range seq 1 5 -}}<i{{ if le . $filled }} class="on"{{ end }}></i>{{- end -}}
+              </span>
+              <span class="home-series-count">{{ .count }} 篇</span>
+            </span>
+            <span class="home-series-latest">最新 · {{ .latest.Title }}</span>
+          </a>
+        {{ end }}
+      </div>
+    </section>
 
     <section class="home-section" aria-labelledby="home-recent-title">
       <div class="home-section-head">

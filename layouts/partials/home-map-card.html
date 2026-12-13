@@ -1,12 +1,9 @@
-{{- $page := .page -}}
-{{- $isFullMap := .isFullMap | default false -}}
+{{- $page := . -}}
 {{- $series := partial "series-town.html" $page -}}
 {{- $planned := hugo.Data.town.planned | default slice -}}
-{{- $roadmapHref := cond $isFullMap (printf "%s#home-roadmap" site.Home.RelPermalink) "#home-roadmap" -}}
+{{- $roadmapHref := printf "%s#home-roadmap" site.Home.RelPermalink -}}
 {{- $secretURL := "secret/" | relLangURL -}}
 {{- with site.GetPage "/secret" -}}{{- $secretURL = .RelPermalink -}}{{- end -}}
-{{- $mapURL := "map/" | relLangURL -}}
-{{- with site.GetPage "/map" -}}{{- $mapURL = .RelPermalink -}}{{- end -}}
 
 {{- /* Day and night maps share the exact same town geometry. */ -}}
 {{- $spots := slice
@@ -22,16 +19,11 @@
   (dict "l" "50%" "t" "67%")
 -}}
 
-<section class="home-map-card{{ if $isFullMap }} home-map-card-large{{ else }} home-map-card-compact{{ end }}" data-map-surface data-map-time="day" aria-label="Converging 小镇地图">
-  {{- /* The compact homepage card has no title bar. It is omitted from the
-         markup instead of hidden with CSS, so a missing, stale or blocked
-         stylesheet can never bring the bar back. */ -}}
-  {{ if $isFullMap }}
+<section class="home-map-card" data-map-surface data-map-time="day" aria-label="Converging 小镇地图">
   <div class="home-map-bar">
     <span class="home-map-heading">CONVERGING TOWN</span>
     <a class="home-map-action" href="{{ site.Home.RelPermalink }}">← 返回首页</a>
   </div>
-  {{ end }}
 
   <div class="home-map-frame">
     <img class="home-map-image map-day" src="{{ "img/town/town-map-day.jpg" | relURL }}" alt="Converging 小镇白天地图" width="2000" height="1125">
@@ -58,13 +50,5 @@
     <a class="map-hotspot map-secret" href="{{ $secretURL }}"
        style="--dl:13.5%;--dt:6%;--dw:9.5%;--dh:18%;--nl:13.5%;--nt:6%;--nw:9.5%;--nh:18%"
        aria-label="角落神社"></a>
-
-    {{ if not $isFullMap }}
-      {{- /* The whole map falls through to the large map; the hotspots and
-             labels above keep their own, higher-priority targets. */ -}}
-      <a class="map-expand" href="{{ $mapURL }}" aria-label="查看大图：进入小镇完整地图">
-        <span class="map-expand-btn">查看大图<span class="map-expand-arrow" aria-hidden="true">↗</span></span>
-      </a>
-    {{ end }}
   </div>
 </section>

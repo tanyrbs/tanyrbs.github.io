@@ -1938,56 +1938,6 @@ body.has-topbar .site-rail {
   max-width: 1140px;
 }
 
-.home-top-split {
-  display: grid;
-  grid-template-columns: minmax(310px, 0.76fr) minmax(0, 1.24fr);
-  gap: 16px;
-  align-items: stretch;
-}
-
-.home-section.home-split-series {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.home-split-series .home-section-head {
-  flex: none;
-}
-
-.home-split-map {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.home-split-map .home-map-card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.home-split-map .home-map-frame {
-  flex: 1;
-}
-
-.home-map-card-compact .map-label {
-  gap: 4px;
-  padding: 2px 5px;
-  font-size: 9px;
-}
-
-.home-map-card-compact .map-label-dot {
-  width: 6px;
-  height: 6px;
-}
-
-.home-map-card-compact .map-label-count,
-.home-map-card-compact .map-label-small {
-  font-size: 7.5px;
-}
-
 .map-page-showcase {
   display: grid;
   gap: 16px;
@@ -2117,65 +2067,6 @@ body.has-topbar .site-rail {
 
 .map-secret::after {
   display: none;
-}
-
-/* Whole-map fallback link: the empty map opens the large map, while the
-   building hotspots (z-index 4) and their labels (z-index 5) stay on top. */
-.map-expand {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  text-decoration: none;
-}
-
-.map-expand:hover,
-.map-expand:focus-visible {
-  text-decoration: none;
-}
-
-/* Bare ground under the pointer traces the frame in gold, so the reader can
-   see the click landing on the map surface and not on a building. */
-.map-expand:hover {
-  box-shadow: inset 0 0 0 3px var(--px-gold);
-}
-
-.map-expand:focus-visible {
-  outline: 3px solid var(--px-gold);
-  outline-offset: -3px;
-}
-
-.map-expand-btn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border: 2px solid var(--px-ink);
-  background: var(--px-paper);
-  box-shadow: 2px 2px 0 var(--px-ink);
-  color: var(--px-ink);
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  transition: background-color 0.1s steps(1), color 0.1s steps(1), box-shadow 0.1s steps(1), transform 0.1s steps(1);
-}
-
-.map-expand:hover .map-expand-btn,
-.map-expand:focus-visible .map-expand-btn {
-  background: var(--px-ink);
-  color: var(--px-paper);
-  box-shadow: 3px 3px 0 var(--px-gold);
-  transform: translate(-1px, -1px);
-}
-
-.map-expand-arrow {
-  font-family: var(--font-pixel);
-  font-size: 10px;
-  line-height: 1;
 }
 
 /* ------------------------------------------------------------
@@ -2580,10 +2471,18 @@ body.has-topbar .site-rail {
 
 .home-series-grid {
   display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 10px;
+}
+
+/* Four cards only fit once the showcase itself is wide enough; below that the
+   series list folds into two columns, and into one on phones (see the 720px
+   block at the bottom of this file). */
+@media (max-width: 1359px) {
+  .home-series-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .home-series-card {
@@ -2662,14 +2561,14 @@ body.has-topbar .site-rail {
 }
 
 .home-series-latest {
-  display: block;
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .home-series-desc {
@@ -2929,10 +2828,6 @@ body.has-topbar .site-rail {
 @media (max-width: 1180px) {
   .home-topbar-inner {
     width: min(1080px, calc(100% - 24px));
-  }
-
-  .home-top-split {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .site-layout {

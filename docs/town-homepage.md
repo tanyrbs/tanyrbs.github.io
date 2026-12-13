@@ -11,7 +11,7 @@
   4. 左对齐标语：`一个用文章慢慢长出来的小镇~`
   5. 最右侧建造时间铭牌：`2025.01 — 至今`
 - **首页 `/`（`layouts/index.html`）**：两栏布局（左侧栏 `224px` + 主展示区，无右侧栏）：
-  1. **首屏左右分栏（`.home-top-split`）**：左侧为 4 排纵向「专题系列」卡片（与地图上下齐平），右侧为 16:9 交互式昼夜小镇地图（`.home-map-card`，整张地图可点击进入 `/map/`，建筑热点与系列标签优先）。
+  1. **首屏「专题系列」（`.home-series-grid`）**：每个系列一张卡片，桌面上 4 列等宽横排（≤1359px 折成 2 列，≤720px 单列）。地图不在首页出现，只属于 `/map/`。
   2. **近期更新**：最新 5 篇文章的紧凑索引行。
   3. **写作计划（`#home-roadmap`）**：读取 `data/town.yaml` 的 `planned`，空时自动隐藏。
 - **独立地图页 `/map/`（`content/map.md` + `layouts/_default/map.html`）**：无右侧栏，宽幅展示完整交互式地图，标题栏带 `← 返回首页`。
@@ -25,7 +25,7 @@
 
 主题调色板在 `assets/css/site-theme.css`，但**不以外链形式加载**：`layouts/partials/head.html` 用 `resources.Get … | minify` 把它内联进 `<head>`（排在 `pixel.css` 之后，层叠顺序不变）。这样浏览器即使拿到的是一份旧 HTML、或部署窗口期某个指纹化 CSS 文件 404，夜间配色也不会单独丢失，不会出现「按钮显示夜间、页面还是暖纸白」的半主题状态。
 
-同一条"不要只靠 CSS 兜底"的约定：首页的精简地图卡片**在模板里就不输出** `.home-map-bar`，只有 `/map/` 的宽幅卡片才有那条 `CONVERGING TOWN` 标题栏（不再用 `.home-map-card-compact .home-map-bar { display: none }` 去隐藏）。
+同一条"不要只靠 CSS 兜底"的约定：地图卡片只有 `/map/` 一种形态，`CONVERGING TOWN` 标题栏由 `home-map-card.html` 直接输出，不存在需要 CSS 去隐藏的「首页精简卡片」变体；首页因此没有地图，也不需要 `查看大图` 这类二次入口。
 
 ## 昼夜同构图与建筑热点
 
@@ -42,15 +42,12 @@
 
 ### 点击优先级
 
-地图表面本身也是一块通往 `/map/` 宽幅地图的入口，右下角 `查看大图 ↗` 按钮是它的可见标识。叠放顺序保证小目标优先：
+地图只出现在 `/map/`，页面上没有「整图进入大图」的中转层，剩下两类可点目标，叠放顺序保证小目标优先：
 
 | 层 | 元素 | 点击结果 |
 | --- | --- | --- |
 | `z-index: 5` | 系列悬浮标签（`随想`、`强化学习` 等） | 该系列分类页 |
 | `z-index: 4` | 建筑热区（含 `写作计划`、`角落神社`） | 各自目标 |
-| `z-index: 1` | `.map-expand` 整图入口 | `/map/` 大图 |
-
-鼠标停在建筑或标签上时跳系列，停在空地或右下角按钮上时进大图——只有空地会点亮整图入口的金色内框，建筑仍用奶油色虚线框。`/map/` 页自身不再套这层入口（`isFullMap` 为真时不输出 `.map-expand`）。
 
 ## 文件分工
 
@@ -58,13 +55,13 @@
 | --- | --- |
 | `layouts/_default/baseof.html` | 全站统一壳层（顶栏 + 移动栏 + 左侧栏 + 主区 + 条件右侧栏 + 页脚） |
 | `layouts/partials/home-topbar.html` | 全局精简顶栏（图标、昼夜按钮、地图入口、标语、建造时间） |
-| `layouts/partials/home-map-card.html` | 首页与 `/map/` 共用的交互地图卡片、共享昼夜热点与浮动标签 |
+| `layouts/partials/home-map-card.html` | `/map/` 交互地图卡片：昼夜热点、浮动标签与建筑入口 |
 | `layouts/partials/sidebar-town.html` | 非首页/非文章页左侧栏的「文章系列」可跳转卡片 |
 | `layouts/partials/series-town.html` | 按 `lectureSeries` 聚合文章，计算篇数、最新一篇、配色与分类链接 |
-| `layouts/index.html` | 首页（左 4 排专题 + 右地图分栏、近期更新、写作计划） |
+| `layouts/index.html` | 首页（4 列专题系列、近期更新、写作计划；不含地图） |
 | `layouts/_default/map.html` | 独立宽幅地图页 `/map/` |
 | `data/town.yaml` | 系列短名与「写作计划」列表（`planned`） |
-| `assets/css/pixel.css` | 全站复古像素编辑风样式、顶栏、侧栏、首页分栏与地图样式 |
+| `assets/css/pixel.css` | 全站复古像素编辑风样式、顶栏、侧栏、首页系列栅格与地图样式 |
 | `assets/css/site-theme.css` | 昼夜主题调色板、地图融边覆盖；由 `head.html` 内联进 `<head>`，不单独请求 |
 | `assets/js/town.js` | 全局昼夜状态同步（`[data-map-toggle]` ↔ `[data-map-surface]`）与系统配色跟随 |
 | `static/img/town/town-map-day.jpg` | 同构图白天地图（16:9） |
