@@ -338,43 +338,6 @@ html[data-theme="night"] ::selection {
   border-top-color: var(--line);
 }
 
-/* Resident pair (author + Charizard): sized like a villager, roughly 1.4x the
-   NPCs painted into the map so it reads as the town's own resident and never
-   outgrows the houses. */
-.map-resident {
-  position: absolute;
-  z-index: 3;
-  bottom: 19%;
-  left: 48%;
-  width: 7.5%;
-  min-width: 44px;
-  max-width: 132px;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.map-resident img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 0 rgba(10, 16, 27, 0.22));
-}
-
-/* Exactly one resident is shown at a time; keep these specific enough to beat
-   the `.map-resident img` rule above, otherwise day and night stack vertically. */
-.map-resident .map-resident-night {
-  display: none;
-}
-
-html[data-theme="night"] .map-resident .map-resident-day {
-  display: none;
-}
-
-html[data-theme="night"] .map-resident .map-resident-night {
-  display: block;
-}
-
 /* The secret shrine / Charizard Valley entrance glows after dark. */
 
 .map-secret::before {
@@ -409,14 +372,6 @@ html[data-theme="night"] .map-secret::before {
   50% {
     opacity: 1;
     transform: scale(1.04);
-  }
-}
-
-@media (max-width: 720px) {
-  .map-resident {
-    bottom: 18%;
-    width: 9%;
-    min-width: 34px;
   }
 }
 
