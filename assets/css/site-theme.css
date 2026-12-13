@@ -338,40 +338,40 @@ html[data-theme="night"] ::selection {
   border-top-color: var(--line);
 }
 
-/* The secret shrine / Charizard Valley entrance glows after dark. */
+/* Only the night moon twinkles; the Charizard Valley gate has no pulsing glow. */
 
-.map-secret::before {
+.home-map-frame::after {
   content: "";
   position: absolute;
-  top: -2%;
-  left: -22%;
-  width: 144%;
-  height: 94%;
+  z-index: 2;
+  top: 6.6%;
+  left: 60.8%;
+  width: 8%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 68%, rgba(255, 244, 187, 0.92) 0 8%, rgba(255, 192, 82, 0.58) 26%, rgba(255, 116, 45, 0.2) 52%, transparent 76%);
-  box-shadow: 0 0 26px 14px rgba(255, 184, 78, 0.34);
-  filter: blur(2px) saturate(1.15);
+    radial-gradient(circle, rgba(255, 248, 214, 0.62) 0 9%, rgba(255, 241, 178, 0.3) 32%, transparent 68%);
+  filter: blur(2px);
   mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
 }
 
-html[data-theme="night"] .map-secret::before {
-  opacity: 1;
-  animation: shrine-glow 3.4s ease-in-out infinite;
+[data-map-surface][data-map-time="night"] .home-map-frame::after {
+  animation: moon-twinkle 4.2s ease-in-out infinite;
 }
 
-@keyframes shrine-glow {
+@keyframes moon-twinkle {
   0%,
   100% {
-    opacity: 0.58;
-    transform: scale(0.94);
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.92);
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: translate(-50%, -50%) scale(1.06);
   }
 }
 
@@ -388,7 +388,8 @@ html[data-theme="night"] .map-secret::before {
     transition: none;
   }
 
-  html[data-theme="night"] .map-secret::before {
+  [data-map-surface][data-map-time="night"] .home-map-frame::after {
     animation: none;
+    opacity: 0.6;
   }
 }
