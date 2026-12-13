@@ -161,6 +161,26 @@
   background: #f5f1e8;
 }
 
+/* 行内「待整理 / 待理解」标记：与 remark 提示框同色系，不打断正文阅读。 */
+.lecture-content .pending-tag {
+  display: inline-block;
+  padding: 0.05em 0.45em;
+  border: 1px solid #e2d9c5;
+  border-radius: 4px;
+  background: #f5f1e8;
+  color: var(--lecture-remark);
+  font-size: 0.86em;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.lecture-content .cite-ref {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+}
+
 .lecture-content table {
   font-size: 16px;
   line-height: 1.6;

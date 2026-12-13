@@ -281,6 +281,12 @@ html[data-theme="night"] .lecture-box--remark .lecture-box__title {
   color: var(--px-gold);
 }
 
+html[data-theme="night"] .lecture-content .pending-tag {
+  border-color: color-mix(in srgb, var(--px-gold) 52%, var(--line));
+  background: #2b2519;
+  color: var(--px-gold);
+}
+
 html[data-theme="night"] .latex-note .math-error {
   background: #391d20;
   color: #ffb3aa;
