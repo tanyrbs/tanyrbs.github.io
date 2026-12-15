@@ -1,5 +1,5 @@
 ---
-title: "[笔记-待整理]理想中的大模型强化学习后训练系统"
+title: "理想中的大模型强化学习后训练系统"
 date: 2026-12-07T12:30:00+08:00
 lastmod: 2026-12-07T12:30:00+08:00
 draft: false
@@ -16,7 +16,7 @@ tags: ["强化学习", "后训练", "verl", "分布式训练", "系统架构"]
 ---
 
 {{< lecture-box kind="summary" title="参考来源" >}}
-本文为阅读笔记，主要参考：[什么是理想中的大模型强化学习后训练系统？（Part1：数据架构篇） - 知乎](https://zhuanlan.zhihu.com/p/1930244241625449814)。内容仍在持续补充中。
+本文为阅读笔记，主要参考：[什么是理想中的大模型强化学习后训练系统？（Part1：数据架构篇） - 知乎](https://zhuanlan.zhihu.com/p/1930244241625449814)。
 {{< /lecture-box >}}
 
 ## 1. 后训练的重要性
@@ -132,7 +132,3 @@ Rollout 与 Update 依赖的底层引擎不同：Rollout 通常运行在专用�
 - 当下游消费者请求数据时，再重新“打包”并发送过去，从而实现计算任务间数据的动态路由。
 
 ![TransferQueue 动态数据路由示意图](/img/ideal-rl-post-training-system/transfer-queue-routing.png)
-
----
-
-未完待续~

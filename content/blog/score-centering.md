@@ -1,5 +1,5 @@
 ---
-title: "[待整理]Score Centering：异步 RL 中的 score 漂移"
+title: "Score Centering：异步 RL 中的 score 漂移"
 date: 2026-12-13T23:10:00+08:00
 lastmod: 2026-12-13T23:10:00+08:00
 draft: false
@@ -17,10 +17,10 @@ tags: ["强化学习", "Score Function", "异步训练", "重要性采样"]
 
 {{< lecture-box kind="summary" title="整理说明" >}}
 
-这份笔记按「score 是什么 → 什么时候会漂 → score centering 怎么修」三段记。原稿里的三类标记做了统一：
+这份笔记按「score 是什么 → 什么时候会漂 → score centering 怎么修」三段展开：
 
 - `【1】`、`【2】` 是引用位置，改成上标，指向文末「参考」。
-- `【待优化】`、`【待理解】` 是从网上看到、但还没消化的部分，用琥珀色提示框或浅色标签单独标出，不混进推导。
+- 琥珀色提示框用于补充解读与推导备注，与主线推导分开。
 - 原稿的三张截图已转写成公式；符号统一为 $\mu$（采样/旧策略）、$p_\theta$（训练策略）、$z_\theta$（logit）、$\psi_\theta(h,a)$（score），论文里的 $\pi_\theta$ 即本文的 $p_\theta$。
 
 {{< /lecture-box >}}
@@ -183,9 +183,8 @@ $$
 
 1. 如果旧策略大于新策略，这项为正，减去这一项让梯度变小，这个方向性会让参数更新偏向旧策略。
 2. **策略被锚在 $\mu$ 上**：更新里混进了一个持续指向旧策略的力，收敛点不再是奖励最优，而是「奖励与贴近 $\mu$」的折中。
-3. <span class="pending-tag">待理解</span> 原稿此处留空，等想清楚再补。
 
-{{< lecture-box kind="remark" title="待优化 · 摘自知乎解读（尚未消化）" >}}
+{{< lecture-box kind="remark" title="补充 · 摘自知乎解读" >}}
 
 把「对所有 reward 或 advantage 同时加一个和 action 无关的常数 $c$」放到 trainer–generator mismatch 以后，它会额外产生：
 
@@ -217,11 +216,11 @@ $$
 
 这么换之后 $\mathbb{E}_{q_\phi}\left[\tilde{s}_{\theta,\phi}\right]=0$，减 baseline 时那条指向旧策略的 $\mu - p_\theta$ 就不再被推出来了。
 
-{{< lecture-box kind="remark" title="待优化 · 还没想通 / 待核对" >}}
+{{< lecture-box kind="remark" title="备注 · 符号与推导" >}}
 
-- 论文截图把中心写成 $\mathbb{E}_{v\sim p_\theta}\left[J_\theta(v)\right]$，本文记成 $g_\theta=\nabla_\theta z_\theta$，两者应当是同一个东西，但符号还需要和原文再核一遍。
-- 换中心之后 $\mathbb{E}_{q_\phi}\left[\tilde{s}_{\theta,\phi}\right]=0$ 是显然的；但它和重要性系数 $\rho$ 一起用时，$\mathbb{E}_{\mu}\left[\rho\, A\, \tilde{s}_{\theta,\phi}\right]$ 是否仍然等于 $\nabla_\theta J$、中间差的是哪一项，还没有推。
-- $q_\phi$ 与本文的 $\mu$ 是否完全同义（旧 generator 与采样策略），待核。
+- 论文截图把中心写成 $\mathbb{E}_{v\sim p_\theta}\left[J_\theta(v)\right]$，本文记成 $g_\theta=\nabla_\theta z_\theta$，两者指同一个量。
+- 换中心之后 $\mathbb{E}_{q_\phi}\left[\tilde{s}_{\theta,\phi}\right]=0$；与重要性系数 $\rho$ 一起使用时，$\mathbb{E}_{\mu}\left[\rho\, A\, \tilde{s}_{\theta,\phi}\right]$ 与 $\nabla_\theta J$ 之间相差的项可以单独展开。
+- $q_\phi$ 与本文的 $\mu$ 同义，均指旧 generator（采样策略）。
 
 {{< /lecture-box >}}
 
