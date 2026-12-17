@@ -109,12 +109,30 @@ function renderPrivateBlock(entry) {
   return `### ${entry.dateLabel}\n\n${entry.bodyMd}`
 }
 
-function prependPublicEntries(newEntries) {
+function findContinuation(existingEntries, entry) {
+  const next = normalizeText(entry.bodyMd)
+  const matches = existingEntries
+    .filter((old) => {
+      if (old.dateLabel !== entry.dateLabel) return false
+      const prev = normalizeText(old.body)
+      return prev.length > 0 && next.length > prev.length && next.startsWith(prev)
+    })
+    .sort((a, b) => normalizeText(b.body).length - normalizeText(a.body).length)
+  return matches[0] || null
+}
+
+function prependPublicEntries(newEntries, updatedEntries) {
   const markdown = fs.readFileSync(PUBLIC_NOTE, "utf8")
   const { frontMatter, body } = splitFrontMatter(markdown)
+  const existingEntries = parseNoteEntries(body, /^##\s+(.+)$/gm)
+  const updateMap = new Map(updatedEntries.map((item) => [item.oldKey, item.entry]))
+  const existingBlocks = existingEntries.map((old) => {
+    const updated = updateMap.get(old.key)
+    return `## ${old.dateLabel}\n\n${updated ? updated.bodyMd : old.body}`
+  })
+  if (existingBlocks.length === 0 && body.trim()) existingBlocks.push(body.trim())
   const blocks = [...newEntries].reverse().map(renderPublicBlock)
-  const oldBody = parseNoteEntries(body, /^##\s+(.+)$/gm).length ? body.trim() : ""
-  const nextBody = [...blocks, oldBody].filter(Boolean).join("\n\n") + "\n"
+  const nextBody = [...blocks, ...existingBlocks].filter(Boolean).join("\n\n") + "\n"
   let nextFrontMatter = frontMatter
   if (/^lastmod:.*$/m.test(nextFrontMatter)) {
     nextFrontMatter = nextFrontMatter.replace(/^lastmod:.*$/m, `lastmod: ${formatShanghaiIso()}`)
@@ -124,7 +142,7 @@ function prependPublicEntries(newEntries) {
   fs.writeFileSync(PUBLIC_NOTE, `${nextFrontMatter}\n${nextBody}`, "utf8")
 }
 
-function prependPrivateEntries(newEntries) {
+function prependPrivateEntries(newEntries, updatedEntries) {
   let existingBody = ""
   if (fs.existsSync(PRIVATE_NOTE)) {
     const existing = fs
@@ -134,8 +152,18 @@ function prependPrivateEntries(newEntries) {
     const header = existing.match(/^##\s+随想\s*$/m)
     existingBody = (header ? existing.slice(header.index + header[0].length) : `\n${existing}`).trim()
   }
+  const existingEntries = parseNoteEntries(existingBody, /^###\s+(.+)$/gm)
+  const updateMap = new Map(updatedEntries.map((item) => [item.oldKey, item.entry]))
+  const existingBlocks = existingEntries.map((old) => {
+    const updated = updateMap.get(old.key)
+    return renderPrivateBlock({
+      dateLabel: old.dateLabel,
+      bodyMd: updated ? updated.bodyMd : old.body,
+    })
+  })
+  if (existingBlocks.length === 0 && existingBody) existingBlocks.push(existingBody)
   const blocks = [...newEntries].reverse().map(renderPrivateBlock)
-  const nextBody = [...blocks, existingBody].filter(Boolean).join("\n\n")
+  const nextBody = [...blocks, ...existingBlocks].filter(Boolean).join("\n\n")
   fs.mkdirSync(path.dirname(PRIVATE_NOTE), { recursive: true })
   fs.writeFileSync(PRIVATE_NOTE, `## 随想\n\n${nextBody}\n`, "utf8")
 }
@@ -190,13 +218,37 @@ function main() {
   }
   const privateKeys = new Set(privateEntries.map((entry) => entry.key))
 
-  const newPublic = sourceEntries.filter((entry) => !entry.isPrivate && !publicKeys.has(entry.key))
-  const newPrivate = sourceEntries.filter((entry) => entry.isPrivate && !privateKeys.has(entry.key))
+  const newPublic = []
+  const updatedPublic = []
+  for (const entry of sourceEntries.filter((item) => !item.isPrivate)) {
+    if (publicKeys.has(entry.key)) continue
+    const old = findContinuation(publicEntries, entry)
+    if (old && !updatedPublic.some((item) => item.oldKey === old.key)) {
+      updatedPublic.push({ oldKey: old.key, entry })
+    } else if (!old) {
+      newPublic.push(entry)
+    }
+  }
+
+  const newPrivate = []
+  const updatedPrivate = []
+  for (const entry of sourceEntries.filter((item) => item.isPrivate)) {
+    if (privateKeys.has(entry.key)) continue
+    const old = findContinuation(privateEntries, entry)
+    if (old && !updatedPrivate.some((item) => item.oldKey === old.key)) {
+      updatedPrivate.push({ oldKey: old.key, entry })
+    } else if (!old) {
+      newPrivate.push(entry)
+    }
+  }
+
+  const hasPublicChanges = newPublic.length > 0 || updatedPublic.length > 0
+  const hasPrivateChanges = newPrivate.length > 0 || updatedPrivate.length > 0
   const latestLabel = sourceEntries.length
     ? sourceEntries[sourceEntries.length - 1].dateLabel
     : new Date().toISOString().slice(0, 10)
 
-  if (newPublic.length > 0 || newPrivate.length > 0) {
+  if (hasPublicChanges || hasPrivateChanges) {
     if (debounce > 0 && Date.now() - fs.statSync(source).mtimeMs < debounce * 1000) {
       if (!quiet) {
         console.log(`[sync] 随想源文件刚更新，等待 ${debounce} 秒稳定后再同步。`)
@@ -204,14 +256,15 @@ function main() {
       return
     }
 
-    if (newPublic.length > 0) prependPublicEntries(newPublic)
-    if (newPrivate.length > 0) {
-      prependPrivateEntries(newPrivate)
+    if (hasPublicChanges) prependPublicEntries(newPublic, updatedPublic)
+    if (hasPrivateChanges) {
+      prependPrivateEntries(newPrivate, updatedPrivate)
       execFileSync(process.execPath, [SEAL_SCRIPT], { cwd: ROOT, stdio: "inherit" })
     }
 
     console.log(
-      `[sync] 新增公开随想 ${newPublic.length} 条，私密随想 ${newPrivate.length} 条（倒序，最新在前）。`
+      `[sync] 公开随想：新增 ${newPublic.length} 条、续写更新 ${updatedPublic.length} 条；` +
+        `私密随想：新增 ${newPrivate.length} 条、续写更新 ${updatedPrivate.length} 条（倒序，最新在前）。`
     )
   } else if (!quiet) {
     console.log("[sync] 没有新增随想。")
@@ -220,7 +273,7 @@ function main() {
   if (push) {
     const paths = changedTargetPaths()
     if (paths.length === 0) {
-      if (newPublic.length === 0 && newPrivate.length === 0 && !quiet) {
+      if (!hasPublicChanges && !hasPrivateChanges && !quiet) {
         console.log("[sync] 工作区没有待推送的随想更新。")
       }
       return
