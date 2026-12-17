@@ -8,6 +8,7 @@
 //   node scripts/sync-thoughts.mjs [--source <path>] [--push] [--debounce <seconds>] [--quiet]
 //   npm run thoughts:sync -- --push
 
+import crypto from "node:crypto"
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
@@ -18,6 +19,7 @@ const ROOT = path.resolve(HERE, "..")
 const DEFAULT_SOURCE = process.env.THOUGHTS_SOURCE || "D:\\01_kownledge\\Obsidian\\00_收件箱\\随想.md"
 const PUBLIC_NOTE = path.join(ROOT, "content", "blog", "thoughts.md")
 const PRIVATE_NOTE = path.join(ROOT, "secret-src", "suixiang.md")
+const IGNORE_FILE = path.join(ROOT, "secret-src", "thoughts-ignore.json")
 const SEAL_SCRIPT = path.join(ROOT, "scripts", "secret", "seal.mjs")
 const VERIFY_SCRIPT = path.join(ROOT, "scripts", "verify.mjs")
 
@@ -41,6 +43,20 @@ function normalizeText(text) {
 
 function entryKey(dateLabel, body) {
   return `${normalizeText(dateLabel)}\u0000${normalizeText(body)}`
+}
+
+function keyHash(key) {
+  return crypto.createHash("sha256").update(key).digest("hex")
+}
+
+function loadIgnoredHashes() {
+  if (!fs.existsSync(IGNORE_FILE)) return new Set()
+  try {
+    const data = JSON.parse(fs.readFileSync(IGNORE_FILE, "utf8"))
+    return new Set(Array.isArray(data) ? data : [])
+  } catch {
+    return new Set()
+  }
 }
 
 function parseSourceEntries(markdown) {
@@ -203,7 +219,9 @@ function main() {
     throw new Error(`找不到随想源文件: ${source}`)
   }
 
-  const sourceEntries = parseSourceEntries(fs.readFileSync(source, "utf8"))
+  const allSourceEntries = parseSourceEntries(fs.readFileSync(source, "utf8"))
+  const ignoredHashes = loadIgnoredHashes()
+  const sourceEntries = allSourceEntries.filter((entry) => !ignoredHashes.has(keyHash(entry.key)))
   const publicMarkdown = fs.readFileSync(PUBLIC_NOTE, "utf8")
   const publicEntries = parseNoteEntries(splitFrontMatter(publicMarkdown).body, /^##\s+(.+)$/gm)
   const publicKeys = new Set(publicEntries.map((entry) => entry.key))
@@ -244,8 +262,9 @@ function main() {
 
   const hasPublicChanges = newPublic.length > 0 || updatedPublic.length > 0
   const hasPrivateChanges = newPrivate.length > 0 || updatedPrivate.length > 0
-  const latestLabel = sourceEntries.length
-    ? sourceEntries[sourceEntries.length - 1].dateLabel
+  const labelEntries = sourceEntries.length ? sourceEntries : allSourceEntries
+  const latestLabel = labelEntries.length
+    ? labelEntries[labelEntries.length - 1].dateLabel
     : new Date().toISOString().slice(0, 10)
 
   if (hasPublicChanges || hasPrivateChanges) {

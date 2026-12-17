@@ -214,6 +214,8 @@ npm run thoughts:sync -- --push
 npm run thoughts:sync
 ```
 
+> 未写完的草稿可用源文件条目哈希暂缓同步：将哈希加入本地 `secret-src/thoughts-ignore.json`（JSON 字符串数组）；该条内容一旦继续改写，哈希变化后会恢复同步。
+
 ## 部署
 
 `.github/workflows/pages.yml` 包含两个 job：
