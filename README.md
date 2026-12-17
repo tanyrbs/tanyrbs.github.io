@@ -48,7 +48,7 @@ scripts/
   verify.mjs           L1 本地校验门禁（脚本语法、LaTeX %! 头、目录边界、Hugo 构建、可选 Pagefind）
   latex/               compile.mjs（TeX → HTML）、postprocess.mjs（清洗 + KaTeX + frontmatter）、new-note.mjs
   secret/seal.mjs      本地日记加密脚本（PBKDF2-SHA256 600k + AES-256-GCM）
-secret-src/            本地秘密日记明文目录（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
+secret-src/            本地秘密日记明文与密钥 key.txt（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
 static/
   img/town/            同构图白天/夜间小镇地图（town-map-day.jpg / town-map-night.jpg）
   secret/vault.json    加密后的秘密房间密文（仅含随机盐、IV 与密文，无任何明文）
@@ -70,7 +70,7 @@ npm run search                                      # pagefind 建搜索索引
 npm run verify                                      # 本地校验门禁（语法 + %! 头 + 目录边界 + Hugo 构建）
 npm run verify:full                                 # 完整校验（含 Pagefind 搜索索引）
 npm run publish                                     # notes + site + search 一键构建
-npm run secret:seal                                 # 本地加密 secret-src/diary.md → static/secret/vault.json
+npm run secret:seal                                 # 本地加密 secret-src/diary.md → static/secret/vault.json（自动读取 secret-src/key.txt）
 ```
 
 Windows 上 Hugo 不在 PATH 时，`scripts/hugo.mjs` 会自动查找 `../tools/hugo/hugo.exe`；也可通过环境变量 `HUGO` 指定路径。
@@ -177,7 +177,7 @@ latex/<slug>/main.tex
 `/secret/` 是一个纯前端解密的私密日记房间，不出现在导航、RSS、`sitemap.xml` 与站内搜索结果中；地图左上角小神社埋有**无标签隐藏入口**。
 
 - **加密方式**：`PBKDF2-SHA256`（600,000 次迭代 + 16 字节随机盐）+ `AES-256-GCM`（12 字节随机 IV），本地图片会自动 Base64 内联进密文。
-- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`（由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
+- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`、密钥仅存于本地 `secret-src/key.txt`（两者均由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
 
 更新日记流程：
 
@@ -187,12 +187,15 @@ npm run secret:seal
 
 # 2) 编辑 secret-src/diary.md（私密图片可放 secret-src/images/ 并用相对路径引用）
 
-# 3) 再次运行并输入强密钥（屏幕隐藏为 *），通过解密自检后生成 static/secret/vault.json
+# 3) 将强密钥写入本地 secret-src/key.txt（已被 .gitignore 忽略，绝不提交），
+#    seal 会自动读取；未提供 key.txt 时退回隐藏输入（屏幕显示 *）
 npm run secret:seal
 
 # 4) 只提交并推送密文
 git add static/secret/vault.json && git commit -m "update secret room" && git push
 ```
+
+> `secret-src/key.txt` 是解密 `/secret/` 的唯一密钥，请自行在密码管理器或离线处备份；密钥丢失将无法解密已发布的 `vault.json`。
 
 ## 部署
 

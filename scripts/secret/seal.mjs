@@ -5,9 +5,12 @@
 // encrypts with PBKDF2-SHA256 (600,000 iters) + AES-256-GCM,
 // verifies round-trip decryption, and writes ONLY ciphertext to static/secret/vault.json.
 //
+// Passphrase source order: SECRET_PASSPHRASE env var, local key file
+// secret-src/key.txt (gitignored), or hidden interactive prompt.
+//
 // Usage:
 //   npm run secret:seal
-//   node scripts/secret/seal.mjs [--input secret-src/diary.md] [--output static/secret/vault.json]
+//   node scripts/secret/seal.mjs [--input secret-src/diary.md] [--output static/secret/vault.json] [--key-file secret-src/key.txt]
 
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -25,11 +28,17 @@ const IV_LEN = 12
 function parseArgs(argv) {
   let input = path.join(ROOT, "secret-src", "diary.md")
   let output = path.join(ROOT, "static", "secret", "vault.json")
+  let keyFile = path.join(ROOT, "secret-src", "key.txt")
+  let keyFileExplicit = false
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--input" && argv[i + 1]) input = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--output" && argv[i + 1]) output = path.resolve(ROOT, argv[++i])
+    else if (argv[i] === "--key-file" && argv[i + 1]) {
+      keyFile = path.resolve(ROOT, argv[++i])
+      keyFileExplicit = true
+    }
   }
-  return { input, output }
+  return { input, output, keyFile, keyFileExplicit }
 }
 
 const STARTER_DIARY = `# 秘密房间
@@ -212,7 +221,7 @@ function renderMarkdown(md, baseDir) {
 function promptHidden(question) {
   return new Promise((resolve, reject) => {
     if (!process.stdin.isTTY) {
-      reject(new Error("非交互终端下请通过环境变量 SECRET_PASSPHRASE 提供密钥。"))
+      reject(new Error("非交互终端下请通过 secret-src/key.txt 或环境变量 SECRET_PASSPHRASE 提供密钥。"))
       return
     }
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true })
@@ -229,9 +238,21 @@ function promptHidden(question) {
   })
 }
 
-async function getPassphrase() {
+async function getPassphrase(keyFile, keyFileExplicit) {
   if (process.env.SECRET_PASSPHRASE) {
+    console.log("已从环境变量 SECRET_PASSPHRASE 读取密钥。")
     return process.env.SECRET_PASSPHRASE
+  }
+  if (fs.existsSync(keyFile)) {
+    const pass = fs.readFileSync(keyFile, "utf8").replace(/^\uFEFF/, "").trim()
+    if (pass.length < 6) {
+      throw new Error(`密钥文件 ${path.relative(ROOT, keyFile)} 中的密钥过短（至少 6 位，建议 12 位以上随机组合），已取消。`)
+    }
+    console.log(`已从本地密钥文件读取密钥: ${path.relative(ROOT, keyFile)}`)
+    return pass
+  }
+  if (keyFileExplicit) {
+    throw new Error(`找不到密钥文件: ${path.relative(ROOT, keyFile)}`)
   }
   const p1 = await promptHidden("请输入加密密钥（建议 12 位以上强密码）: ")
   if (!p1 || p1.length < 6) {
@@ -289,7 +310,7 @@ function formatLocalTimestamp(date) {
 }
 
 async function main() {
-  const { input, output } = parseArgs(process.argv.slice(2))
+  const { input, output, keyFile, keyFileExplicit } = parseArgs(process.argv.slice(2))
 
   if (!fs.existsSync(input)) {
     fs.mkdirSync(path.dirname(input), { recursive: true })
@@ -302,7 +323,7 @@ async function main() {
 
   const md = fs.readFileSync(input, "utf8")
   const { title, html } = renderMarkdown(md, path.dirname(input))
-  const passphrase = await getPassphrase()
+  const passphrase = await getPassphrase(keyFile, keyFileExplicit)
 
   const payload = {
     title,
@@ -319,7 +340,7 @@ async function main() {
 
   const kb = (Buffer.byteLength(JSON.stringify(vault)) / 1024).toFixed(1)
   console.log(`[OK] 加密自检通过，密文已写入 ${path.relative(ROOT, output)}（${kb} KB）。`)
-  console.log("提示：只提交 static/secret/vault.json，secret-src/ 已由 .gitignore 与 verify 门禁双重隔离。")
+  console.log("提示：只提交 static/secret/vault.json，secret-src/（明文与 key.txt）已由 .gitignore 与 verify 门禁双重隔离。")
 }
 
 main().catch((err) => {
