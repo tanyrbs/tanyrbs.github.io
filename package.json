@@ -12,6 +12,7 @@
     "serve": "node scripts/hugo.mjs server -D",
     "search": "npx -y pagefind@1.6.0 --site public",
     "secret:seal": "node scripts/secret/seal.mjs",
+    "thoughts:sync": "node scripts/sync-thoughts.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --search",
     "publish": "npm run notes && npm run site && npm run search"

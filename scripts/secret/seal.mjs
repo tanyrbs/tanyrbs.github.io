@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Local zero-dependency encryption tool for the secret room.
 // Reads plaintext Markdown rooms from secret-src/diary.md and secret-src/goals.md
-// (gitignored), converts each to HTML (inlining local images inside the encrypted
+// (gitignored), plus optional secret-src/suixiang.md appended to the diary room as
+// a 随想 section; converts to HTML (inlining local images inside the encrypted
 // payload), encrypts with PBKDF2-SHA256 (600,000 iters) + AES-256-GCM,
 // verifies round-trip decryption, and writes ONLY ciphertext to static/secret/vault.json.
 //
@@ -11,6 +12,7 @@
 // Usage:
 //   npm run secret:seal
 //   node scripts/secret/seal.mjs [--input secret-src/diary.md] [--goals secret-src/goals.md]
+//                                  [--thoughts secret-src/suixiang.md]
 //                                  [--output static/secret/vault.json] [--key-file secret-src/key.txt]
 
 import crypto from "node:crypto"
@@ -29,19 +31,21 @@ const IV_LEN = 12
 function parseArgs(argv) {
   let input = path.join(ROOT, "secret-src", "diary.md")
   let goalsInput = path.join(ROOT, "secret-src", "goals.md")
+  let thoughtsInput = path.join(ROOT, "secret-src", "suixiang.md")
   let output = path.join(ROOT, "static", "secret", "vault.json")
   let keyFile = path.join(ROOT, "secret-src", "key.txt")
   let keyFileExplicit = false
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--input" && argv[i + 1]) input = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--goals" && argv[i + 1]) goalsInput = path.resolve(ROOT, argv[++i])
+    else if (argv[i] === "--thoughts" && argv[i + 1]) thoughtsInput = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--output" && argv[i + 1]) output = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--key-file" && argv[i + 1]) {
       keyFile = path.resolve(ROOT, argv[++i])
       keyFileExplicit = true
     }
   }
-  return { input, goalsInput, output, keyFile, keyFileExplicit }
+  return { input, goalsInput, thoughtsInput, output, keyFile, keyFileExplicit }
 }
 
 const STARTER_DIARY = `# 日记
@@ -327,7 +331,7 @@ function formatLocalTimestamp(date) {
 }
 
 async function main() {
-  const { input, goalsInput, output, keyFile, keyFileExplicit } = parseArgs(process.argv.slice(2))
+  const { input, goalsInput, thoughtsInput, output, keyFile, keyFileExplicit } = parseArgs(process.argv.slice(2))
 
   const roomDefs = [
     { id: "diary", label: "日记", input, template: STARTER_DIARY },
@@ -356,8 +360,24 @@ async function main() {
   for (const def of roomDefs) {
     const md = fs.readFileSync(def.input, "utf8")
     const { title, html } = renderMarkdown(md, path.dirname(def.input), def.label)
-    const updatedAt = formatLocalTimestamp(fs.statSync(def.input).mtime)
-    rooms[def.id] = { title, updatedAt, html }
+    let roomHtml = html
+    let updatedAtDate = fs.statSync(def.input).mtime
+
+    if (def.id === "diary" && fs.existsSync(thoughtsInput)) {
+      const thoughtsMd = fs.readFileSync(thoughtsInput, "utf8")
+      const rendered = renderMarkdown(thoughtsMd, path.dirname(thoughtsInput), "随想")
+      if (rendered.html.trim()) {
+        roomHtml = `${roomHtml}\n${rendered.html}`
+      }
+      const thoughtsMtime = fs.statSync(thoughtsInput).mtime
+      if (thoughtsMtime > updatedAtDate) updatedAtDate = thoughtsMtime
+    }
+
+    rooms[def.id] = {
+      title,
+      updatedAt: formatLocalTimestamp(updatedAtDate),
+      html: roomHtml,
+    }
   }
 
   const passphrase = await getPassphrase(keyFile, keyFileExplicit)

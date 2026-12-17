@@ -48,7 +48,8 @@ scripts/
   verify.mjs           L1 本地校验门禁（脚本语法、LaTeX %! 头、目录边界、Hugo 构建、可选 Pagefind）
   latex/               compile.mjs（TeX → HTML）、postprocess.mjs（清洗 + KaTeX + frontmatter）、new-note.mjs
   secret/seal.mjs      本地秘密房间加密脚本（PBKDF2-SHA256 600k + AES-256-GCM，封存日记与目标两扇门）
-secret-src/            本地秘密明文（diary.md、goals.md）与密钥 key.txt（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
+  sync-thoughts.mjs    随想同步脚本（公开条目写入 content/blog/thoughts.md，私密条目写入 secret-src/suixiang.md 并重封）
+secret-src/            本地秘密明文（diary.md、goals.md、suixiang.md）与密钥 key.txt（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
 static/
   img/town/            同构图白天/夜间小镇地图（town-map-day.jpg / town-map-night.jpg）
   secret/vault.json    加密后的秘密房间密文（仅含随机盐、IV 与密文，无任何明文）
@@ -70,7 +71,8 @@ npm run search                                      # pagefind 建搜索索引
 npm run verify                                      # 本地校验门禁（语法 + %! 头 + 目录边界 + Hugo 构建）
 npm run verify:full                                 # 完整校验（含 Pagefind 搜索索引）
 npm run publish                                     # notes + site + search 一键构建
-npm run secret:seal                                 # 本地加密 diary.md + goals.md → static/secret/vault.json（自动读取 secret-src/key.txt）
+npm run secret:seal                                 # 本地加密 diary.md + goals.md + suixiang.md → static/secret/vault.json
+npm run thoughts:sync -- --push                     # 同步 Obsidian 随想新增条目（公开/私密分流）并校验、提交、推送
 ```
 
 Windows 上 Hugo 不在 PATH 时，`scripts/hugo.mjs` 会自动查找 `../tools/hugo/hugo.exe`；也可通过环境变量 `HUGO` 指定路径。
@@ -177,7 +179,8 @@ latex/<slug>/main.tex
 `/secret/` 是一个纯前端解密的私密房间，不出现在导航、RSS、`sitemap.xml` 与站内搜索结果中；地图左上角小神社埋有**无标签隐藏入口**。解锁后会出现「日记」与「目标」两扇门，分别展示两份独立内容。
 
 - **加密方式**：`PBKDF2-SHA256`（600,000 次迭代 + 16 字节随机盐）+ `AES-256-GCM`（12 字节随机 IV），本地图片会自动 Base64 内联进密文。
-- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`、`secret-src/goals.md`，密钥仅存于本地 `secret-src/key.txt`（这些文件均由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
+- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`、`secret-src/goals.md`、`secret-src/suixiang.md`，密钥仅存于本地 `secret-src/key.txt`（这些文件均由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
+- **随想分流**：本地 Obsidian `随想.md` 中无 `私密` 标签的新条目会按倒序（最新在前）写入公开笔记 `content/blog/thoughts.md`；带 `[私密]` 标签的新条目只写入本地 `secret-src/suixiang.md`，并附加到 `/secret/`「日记」门的随想分区，绝不进入公开内容。
 
 更新内容流程：
 
@@ -197,6 +200,19 @@ git add static/secret/vault.json && git commit -m "update secret room" && git pu
 ```
 
 > `secret-src/key.txt` 是解密 `/secret/` 的唯一密钥，请自行在密码管理器或离线处备份；密钥丢失将无法解密已发布的 `vault.json`。
+
+更新随想流程：
+
+```bash
+# 1) 在 Obsidian 的 D:\01_kownledge\Obsidian\00_收件箱\随想.md 末尾继续追加条目
+#    每条以 [日期] 开头；需要私密发布的在方括号内加「私密」，如 [2026.12.11 私密]
+
+# 2) 同步新增条目（只追加新增内容，不重复已有条目；公开与私密均倒序最新在前）
+npm run thoughts:sync -- --push
+
+# 或只更新本地内容与密文，不自动提交推送
+npm run thoughts:sync
+```
 
 ## 部署
 
