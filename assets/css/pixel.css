@@ -2073,6 +2073,10 @@ body.has-topbar .site-rail {
    Secret room (/secret/)
    ------------------------------------------------------------ */
 
+.secret-room [hidden] {
+  display: none !important;
+}
+
 .secret-room {
   width: 100%;
   max-width: 820px;
@@ -2222,6 +2226,202 @@ body.has-topbar .site-rail {
   font-size: 13px;
 }
 
+.secret-doors {
+  display: grid;
+  gap: 22px;
+  padding: 30px 32px 34px;
+}
+
+.secret-doors-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.secret-doors-mark {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--px-ink);
+  background: var(--px-paper-2);
+  color: var(--px-ink);
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+
+.secret-doors-head h1 {
+  margin: 0;
+  color: var(--px-ink);
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.secret-doors-hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.secret-door-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.secret-door {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 16px 18px;
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  background: var(--px-paper);
+  box-shadow: 4px 4px 0 var(--px-ink);
+  color: var(--px-ink);
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2), background-color 0.15s ease;
+}
+
+.secret-door-diary {
+  --door-accent: var(--px-blue);
+}
+
+.secret-door-goals {
+  --door-accent: var(--px-gold);
+}
+
+.secret-door:hover,
+.secret-door:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--px-ink);
+  outline: none;
+}
+
+.secret-door:focus-visible {
+  border-color: var(--door-accent);
+}
+
+.secret-door:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+
+.secret-door:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secret-door-art {
+  position: relative;
+  display: inline-flex;
+  width: 78px;
+  height: 104px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--px-ink);
+  background: color-mix(in srgb, var(--door-accent) 22%, var(--px-paper));
+  color: var(--px-ink);
+  box-shadow: 3px 3px 0 var(--px-ink);
+}
+
+.secret-door-art::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed color-mix(in srgb, var(--px-ink) 50%, transparent);
+  pointer-events: none;
+}
+
+.secret-door-art::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--px-ink);
+  background: var(--door-accent);
+  transform: translateY(-50%);
+}
+
+.secret-door-art svg {
+  position: relative;
+  z-index: 1;
+}
+
+.secret-door-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.secret-door-meta {
+  min-height: 16px;
+  color: var(--muted);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.secret-door-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1.5px solid var(--px-ink);
+  background: var(--px-paper-2);
+  color: var(--px-ink);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.secret-door:hover .secret-door-cta,
+.secret-door:focus-visible .secret-door-cta {
+  background: var(--px-ink);
+  color: var(--px-paper);
+}
+
+.secret-content-nav {
+  margin-bottom: 16px;
+}
+
+.secret-back-btn {
+  padding: 4px 10px;
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  background: var(--px-paper);
+  box-shadow: 2px 2px 0 var(--px-ink);
+  color: var(--px-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.secret-back-btn:hover,
+.secret-back-btn:focus-visible {
+  background: var(--px-ink);
+  color: var(--px-paper);
+  outline: none;
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--px-ink);
+}
+
+.secret-empty {
+  color: var(--muted);
+}
+
 .secret-body-wrap {
   padding: 28px 34px 36px;
 }
@@ -2247,6 +2447,34 @@ body.has-topbar .site-rail {
 @media (max-width: 640px) {
   .secret-gate {
     padding: 26px 18px 24px;
+  }
+
+  .secret-doors {
+    gap: 16px;
+    padding: 22px 16px 24px;
+  }
+
+  .secret-door-grid {
+    gap: 12px;
+  }
+
+  .secret-door {
+    gap: 8px;
+    padding: 16px 10px 14px;
+  }
+
+  .secret-door-art {
+    width: 64px;
+    height: 88px;
+  }
+
+  .secret-door-name {
+    font-size: 18px;
+  }
+
+  .secret-door-cta {
+    padding: 3px 6px;
+    font-size: 11px;
   }
 
   .secret-body-wrap {

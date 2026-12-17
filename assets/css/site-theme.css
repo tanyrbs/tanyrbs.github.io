@@ -178,6 +178,7 @@ html[data-theme="night"] .article-pagination a,
 html[data-theme="night"] .read-more,
 html[data-theme="night"] .year-nav a,
 html[data-theme="night"] .secret-key-mark,
+html[data-theme="night"] .secret-doors-mark,
 html[data-theme="night"] .map-label,
 html[data-theme="night"] .home-btn,
 html[data-theme="night"] .home-series-card,
@@ -297,9 +298,40 @@ html[data-theme="night"] .search-results mark {
   color: var(--px-cream);
 }
 
-html[data-theme="night"] .secret-key-mark {
+html[data-theme="night"] .secret-key-mark,
+html[data-theme="night"] .secret-doors-mark {
   color: var(--px-gold);
   background: #1d2531;
+}
+
+html[data-theme="night"] .secret-door {
+  border-color: var(--line);
+  box-shadow: 4px 4px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .secret-door:hover,
+html[data-theme="night"] .secret-door:focus-visible {
+  border-color: var(--px-gold);
+  box-shadow: 6px 6px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .secret-door:active {
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .secret-door-art {
+  border-color: var(--line);
+  box-shadow: 3px 3px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .secret-back-btn {
+  border-color: var(--line);
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+}
+
+html[data-theme="night"] .secret-back-btn:hover,
+html[data-theme="night"] .secret-back-btn:focus-visible {
+  box-shadow: 1px 1px 0 var(--theme-shadow);
 }
 
 html[data-theme="night"] .site-footer {

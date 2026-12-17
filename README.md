@@ -16,7 +16,7 @@
 | 标签 `/tags/` | 标签索引 |
 | 搜索 `/search/?q=关键词` | Pagefind 全文检索，左侧栏搜索框直接提交到这里 |
 | 关于 `/about/` | 个人信息与联系方式（Email / GitHub / X） |
-| 秘密房间 `/secret/` | 隐藏日记页（不入导航、RSS、sitemap 与站内搜索）；仅持有密钥者可在浏览器内存中解密阅读，地图左上角小神社埋有无标识入口 |
+| 秘密房间 `/secret/` | 隐藏私密页（不入导航、RSS、sitemap 与站内搜索）；仅持有密钥者可在浏览器内存中解密，进入后面对「日记」与「目标」两扇门，地图左上角小神社埋有无标识入口 |
 
 `/blog/` 和 `/notes/` 是两条内容来源各自的列表页，导航里不露出但链接可访问。
 
@@ -47,8 +47,8 @@ scripts/
   hugo.mjs             跨平台调用 Hugo
   verify.mjs           L1 本地校验门禁（脚本语法、LaTeX %! 头、目录边界、Hugo 构建、可选 Pagefind）
   latex/               compile.mjs（TeX → HTML）、postprocess.mjs（清洗 + KaTeX + frontmatter）、new-note.mjs
-  secret/seal.mjs      本地日记加密脚本（PBKDF2-SHA256 600k + AES-256-GCM）
-secret-src/            本地秘密日记明文与密钥 key.txt（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
+  secret/seal.mjs      本地秘密房间加密脚本（PBKDF2-SHA256 600k + AES-256-GCM，封存日记与目标两扇门）
+secret-src/            本地秘密明文（diary.md、goals.md）与密钥 key.txt（仅本地存在，已在 .gitignore 与 verify.mjs 中双重禁止提交）
 static/
   img/town/            同构图白天/夜间小镇地图（town-map-day.jpg / town-map-night.jpg）
   secret/vault.json    加密后的秘密房间密文（仅含随机盐、IV 与密文，无任何明文）
@@ -70,7 +70,7 @@ npm run search                                      # pagefind 建搜索索引
 npm run verify                                      # 本地校验门禁（语法 + %! 头 + 目录边界 + Hugo 构建）
 npm run verify:full                                 # 完整校验（含 Pagefind 搜索索引）
 npm run publish                                     # notes + site + search 一键构建
-npm run secret:seal                                 # 本地加密 secret-src/diary.md → static/secret/vault.json（自动读取 secret-src/key.txt）
+npm run secret:seal                                 # 本地加密 diary.md + goals.md → static/secret/vault.json（自动读取 secret-src/key.txt）
 ```
 
 Windows 上 Hugo 不在 PATH 时，`scripts/hugo.mjs` 会自动查找 `../tools/hugo/hugo.exe`；也可通过环境变量 `HUGO` 指定路径。
@@ -172,20 +172,21 @@ latex/<slug>/main.tex
    ▼ public/ → pagefind → GitHub Pages
 ```
 
-## 秘密房间（本地加密日记）
+## 秘密房间（本地加密日记与目标）
 
-`/secret/` 是一个纯前端解密的私密日记房间，不出现在导航、RSS、`sitemap.xml` 与站内搜索结果中；地图左上角小神社埋有**无标签隐藏入口**。
+`/secret/` 是一个纯前端解密的私密房间，不出现在导航、RSS、`sitemap.xml` 与站内搜索结果中；地图左上角小神社埋有**无标签隐藏入口**。解锁后会出现「日记」与「目标」两扇门，分别展示两份独立内容。
 
 - **加密方式**：`PBKDF2-SHA256`（600,000 次迭代 + 16 字节随机盐）+ `AES-256-GCM`（12 字节随机 IV），本地图片会自动 Base64 内联进密文。
-- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`、密钥仅存于本地 `secret-src/key.txt`（两者均由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
+- **零明文泄露**：明文仅存于本地 `secret-src/diary.md`、`secret-src/goals.md`，密钥仅存于本地 `secret-src/key.txt`（这些文件均由 `.gitignore` 和 `scripts/verify.mjs` 双重禁止提交），仓库与网页只含纯密文 `static/secret/vault.json`。浏览器仅在内存中解密，不写入 `localStorage` / Cookie，刷新或点击「重新上锁」即清空。
 
-更新日记流程：
+更新内容流程：
 
 ```bash
-# 1) 首次运行会自动生成本地模板 secret-src/diary.md
+# 1) 首次运行会自动生成本地模板 secret-src/diary.md 与 secret-src/goals.md
 npm run secret:seal
 
-# 2) 编辑 secret-src/diary.md（私密图片可放 secret-src/images/ 并用相对路径引用）
+# 2) 分别编辑 secret-src/diary.md（日记）与 secret-src/goals.md（目标）
+#    私密图片可放 secret-src/images/ 并用相对路径引用
 
 # 3) 将强密钥写入本地 secret-src/key.txt（已被 .gitignore 忽略，绝不提交），
 #    seal 会自动读取；未提供 key.txt 时退回隐藏输入（屏幕显示 *）

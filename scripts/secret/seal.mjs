@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Local zero-dependency encryption tool for the secret diary room.
-// Reads plaintext Markdown from secret-src/diary.md (gitignored),
-// converts it to HTML (inlining local images inside the encrypted payload),
-// encrypts with PBKDF2-SHA256 (600,000 iters) + AES-256-GCM,
+// Local zero-dependency encryption tool for the secret room.
+// Reads plaintext Markdown rooms from secret-src/diary.md and secret-src/goals.md
+// (gitignored), converts each to HTML (inlining local images inside the encrypted
+// payload), encrypts with PBKDF2-SHA256 (600,000 iters) + AES-256-GCM,
 // verifies round-trip decryption, and writes ONLY ciphertext to static/secret/vault.json.
 //
 // Passphrase source order: SECRET_PASSPHRASE env var, local key file
@@ -10,7 +10,8 @@
 //
 // Usage:
 //   npm run secret:seal
-//   node scripts/secret/seal.mjs [--input secret-src/diary.md] [--output static/secret/vault.json] [--key-file secret-src/key.txt]
+//   node scripts/secret/seal.mjs [--input secret-src/diary.md] [--goals secret-src/goals.md]
+//                                  [--output static/secret/vault.json] [--key-file secret-src/key.txt]
 
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -27,21 +28,23 @@ const IV_LEN = 12
 
 function parseArgs(argv) {
   let input = path.join(ROOT, "secret-src", "diary.md")
+  let goalsInput = path.join(ROOT, "secret-src", "goals.md")
   let output = path.join(ROOT, "static", "secret", "vault.json")
   let keyFile = path.join(ROOT, "secret-src", "key.txt")
   let keyFileExplicit = false
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--input" && argv[i + 1]) input = path.resolve(ROOT, argv[++i])
+    else if (argv[i] === "--goals" && argv[i + 1]) goalsInput = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--output" && argv[i + 1]) output = path.resolve(ROOT, argv[++i])
     else if (argv[i] === "--key-file" && argv[i + 1]) {
       keyFile = path.resolve(ROOT, argv[++i])
       keyFileExplicit = true
     }
   }
-  return { input, output, keyFile, keyFileExplicit }
+  return { input, goalsInput, output, keyFile, keyFileExplicit }
 }
 
-const STARTER_DIARY = `# 秘密房间
+const STARTER_DIARY = `# 日记
 
 ## 2026.12.12
 
@@ -50,6 +53,14 @@ const STARTER_DIARY = `# 秘密房间
 - 支持标题、列表、引用、加粗、斜体、代码块和分割线
 - 支持本地图片：放到 \`secret-src/images/\` 后写 \`![描述](images/photo.jpg)\`，加密时会自动内联进密文里，不会暴露在仓库中
 - 每次写完后在终端运行 \`npm run secret:seal\`，再 \`git add static/secret/vault.json && git commit && git push\` 即可更新
+`
+
+const STARTER_GOALS = `# 目标
+
+在这里记录想完成的目标与计划。
+
+- 写下具体、可检查的目标
+- 定期回顾进度
 `
 
 function escapeHtml(str) {
@@ -117,10 +128,10 @@ function renderInline(text, baseDir) {
   return s.replace(/\u0000T(\d+)\u0000/g, (_, i) => tokens[Number(i)])
 }
 
-function renderMarkdown(md, baseDir) {
+function renderMarkdown(md, baseDir, defaultTitle = "秘密房间") {
   const lines = md.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n")
   const out = []
-  let title = "秘密房间"
+  let title = defaultTitle
   let i = 0
 
   while (i < lines.length) {
@@ -158,7 +169,7 @@ function renderMarkdown(md, baseDir) {
     if (h) {
       const level = h[1].length
       const text = h[2].trim()
-      if (level === 1 && title === "秘密房间") {
+      if (level === 1 && title === defaultTitle) {
         title = text
       } else {
         const tag = `h${Math.max(2, Math.min(4, level))}`
@@ -287,7 +298,7 @@ function sealPayload(payloadObj, passphrase) {
   }
 }
 
-function verifyRoundtrip(vault, passphrase, expectedTitle) {
+function verifyRoundtrip(vault, passphrase, expectedRooms) {
   const salt = Buffer.from(vault.salt, "base64")
   const iv = Buffer.from(vault.iv, "base64")
   const ctWithTag = Buffer.from(vault.ct, "base64")
@@ -299,8 +310,14 @@ function verifyRoundtrip(vault, passphrase, expectedTitle) {
   decipher.setAuthTag(tag)
   const plain = Buffer.concat([decipher.update(ct), decipher.final()]).toString("utf8")
   const parsed = JSON.parse(plain)
-  if (parsed.title !== expectedTitle || typeof parsed.html !== "string") {
+  if (!parsed || !parsed.rooms) {
     throw new Error("自检解密校验失败。")
+  }
+  for (const [id, expected] of Object.entries(expectedRooms)) {
+    const room = parsed.rooms[id]
+    if (!room || room.title !== expected.title || typeof room.html !== "string") {
+      throw new Error("自检解密校验失败。")
+    }
   }
 }
 
@@ -310,36 +327,53 @@ function formatLocalTimestamp(date) {
 }
 
 async function main() {
-  const { input, output, keyFile, keyFileExplicit } = parseArgs(process.argv.slice(2))
+  const { input, goalsInput, output, keyFile, keyFileExplicit } = parseArgs(process.argv.slice(2))
 
-  if (!fs.existsSync(input)) {
-    fs.mkdirSync(path.dirname(input), { recursive: true })
-    fs.writeFileSync(input, STARTER_DIARY, "utf8")
-    console.log(`已为你创建本地明文日记模板（已加入 .gitignore，绝不会上传 GitHub）：`)
-    console.log(`  ${path.relative(ROOT, input)}`)
-    console.log("编辑完日记后，再次运行 npm run secret:seal 即可加密封存。")
+  const roomDefs = [
+    { id: "diary", label: "日记", input, template: STARTER_DIARY },
+    { id: "goals", label: "目标", input: goalsInput, template: STARTER_GOALS },
+  ]
+
+  const created = []
+  for (const def of roomDefs) {
+    if (!fs.existsSync(def.input)) {
+      fs.mkdirSync(path.dirname(def.input), { recursive: true })
+      fs.writeFileSync(def.input, def.template, "utf8")
+      created.push(def)
+    }
+  }
+
+  if (created.length > 0) {
+    console.log("已为你创建本地明文模板（已加入 .gitignore，绝不会上传 GitHub）：")
+    for (const def of created) {
+      console.log(`  ${path.relative(ROOT, def.input)}`)
+    }
+    console.log("编辑完日记/目标后，再次运行 npm run secret:seal 即可加密封存。")
     return
   }
 
-  const md = fs.readFileSync(input, "utf8")
-  const { title, html } = renderMarkdown(md, path.dirname(input))
+  const rooms = {}
+  for (const def of roomDefs) {
+    const md = fs.readFileSync(def.input, "utf8")
+    const { title, html } = renderMarkdown(md, path.dirname(def.input), def.label)
+    const updatedAt = formatLocalTimestamp(fs.statSync(def.input).mtime)
+    rooms[def.id] = { title, updatedAt, html }
+  }
+
   const passphrase = await getPassphrase(keyFile, keyFileExplicit)
 
-  const payload = {
-    title,
-    updatedAt: formatLocalTimestamp(new Date()),
-    html,
-  }
+  const payload = { rooms }
 
   console.log("正在使用 PBKDF2-SHA256 (600,000 次) + AES-256-GCM 加密...")
   const vault = sealPayload(payload, passphrase)
-  verifyRoundtrip(vault, passphrase, title)
+  verifyRoundtrip(vault, passphrase, rooms)
 
   fs.mkdirSync(path.dirname(output), { recursive: true })
   fs.writeFileSync(output, JSON.stringify(vault, null, 2) + "\n", "utf8")
 
   const kb = (Buffer.byteLength(JSON.stringify(vault)) / 1024).toFixed(1)
-  console.log(`[OK] 加密自检通过，密文已写入 ${path.relative(ROOT, output)}（${kb} KB）。`)
+  const sealedLabels = roomDefs.map((def) => def.label).join("、")
+  console.log(`[OK] 加密自检通过（${sealedLabels}），密文已写入 ${path.relative(ROOT, output)}（${kb} KB）。`)
   console.log("提示：只提交 static/secret/vault.json，secret-src/（明文与 key.txt）已由 .gitignore 与 verify 门禁双重隔离。")
 }
 

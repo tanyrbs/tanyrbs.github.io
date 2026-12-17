@@ -14,12 +14,22 @@
   const eyeBtn = room.querySelector("[data-secret-eye]");
   const submitBtn = room.querySelector("[data-secret-submit]");
   const statusEl = room.querySelector("[data-secret-status]");
+  const doorsWrap = room.querySelector("[data-secret-doors]");
+  const doorBtns = Array.from(room.querySelectorAll("[data-secret-door]"));
   const contentWrap = room.querySelector("[data-secret-content]");
+  const backBtn = room.querySelector("[data-secret-back]");
   const titleEl = room.querySelector("[data-secret-title]");
   const updatedEl = room.querySelector("[data-secret-updated]");
   const bodyEl = room.querySelector("[data-secret-body]");
 
-  if (!form || !input || !submitBtn || !statusEl || !gate || !contentWrap || !bodyEl) return;
+  if (!form || !input || !submitBtn || !statusEl || !gate || !doorsWrap || !contentWrap || !bodyEl) return;
+
+  const ROOM_LABELS = { diary: "日记", goals: "目标" };
+  const emptyRoom = (id) => ({
+    title: ROOM_LABELS[id],
+    updatedAt: "",
+    html: '<p class="secret-empty">这扇门后还没有内容。</p>',
+  });
 
   const b64ToBytes = (b64) => {
     const bin = atob(b64);
@@ -29,6 +39,7 @@
   };
 
   let cachedVault = null;
+  let decryptedRooms = null;
 
   const loadVault = async () => {
     if (cachedVault) return cachedVault;
@@ -76,19 +87,103 @@
     return JSON.parse(new TextDecoder().decode(plainBuf));
   };
 
-  const lockRoom = () => {
+  const normalizeRooms = (payload) => {
+    // Multi-room payload: { rooms: { diary, goals } }
+    if (payload && payload.rooms && typeof payload.rooms === "object") {
+      const rooms = {};
+      for (const id of Object.keys(ROOM_LABELS)) {
+        const item = payload.rooms[id];
+        if (item && typeof item.html === "string") {
+          rooms[id] = {
+            title: item.title || ROOM_LABELS[id],
+            updatedAt: item.updatedAt || "",
+            html: item.html,
+          };
+        } else {
+          rooms[id] = emptyRoom(id);
+        }
+      }
+      return rooms;
+    }
+    // Backward compatibility with legacy single-room vaults: expose as diary.
+    if (payload && typeof payload.html === "string") {
+      return {
+        diary: {
+          title: payload.title || ROOM_LABELS.diary,
+          updatedAt: payload.updatedAt || "",
+          html: payload.html,
+        },
+        goals: emptyRoom("goals"),
+      };
+    }
+    return null;
+  };
+
+  const fillDoorMeta = () => {
+    for (const btn of doorBtns) {
+      const id = btn.dataset.secretDoor;
+      const meta = room.querySelector(`[data-secret-door-meta="${id}"]`);
+      const data = decryptedRooms && decryptedRooms[id];
+      if (meta) {
+        meta.textContent = data ? (data.updatedAt ? `更新于 ${data.updatedAt}` : "已封存") : "";
+      }
+      btn.disabled = !data;
+    }
+  };
+
+  const clearContent = () => {
     if (titleEl) titleEl.textContent = "";
-    if (updatedEl) updatedEl.textContent = "";
+    if (updatedEl) {
+      updatedEl.textContent = "";
+      updatedEl.hidden = true;
+    }
     bodyEl.innerHTML = "";
+  };
+
+  const showDoors = () => {
+    clearContent();
     contentWrap.hidden = true;
+    gate.hidden = true;
+    doorsWrap.hidden = false;
+    if (lockBtn) lockBtn.hidden = false;
+    if (badge) badge.textContent = "PRIVATE ROOM // UNLOCKED";
+    fillDoorMeta();
+    const first = doorBtns.find((btn) => !btn.disabled);
+    if (first) first.focus();
+  };
+
+  const openDoor = (id) => {
+    const data = decryptedRooms && decryptedRooms[id];
+    if (!data) return;
+    if (titleEl) titleEl.textContent = data.title || ROOM_LABELS[id] || "秘密房间";
+    if (updatedEl) {
+      updatedEl.textContent = data.updatedAt ? `更新于 ${data.updatedAt}` : "";
+      updatedEl.hidden = !data.updatedAt;
+    }
+    bodyEl.innerHTML = data.html || "";
+    gate.hidden = true;
+    doorsWrap.hidden = true;
+    contentWrap.hidden = false;
+    if (lockBtn) lockBtn.hidden = false;
+    if (badge) badge.textContent = "PRIVATE ROOM // UNLOCKED";
+    if (backBtn) backBtn.focus();
+  };
+
+  const lockRoom = () => {
+    clearContent();
+    decryptedRooms = null;
+    contentWrap.hidden = true;
+    doorsWrap.hidden = true;
     gate.hidden = false;
     if (lockBtn) lockBtn.hidden = true;
     if (badge) badge.textContent = "PRIVATE ROOM // LOCKED";
+    for (const meta of room.querySelectorAll("[data-secret-door-meta]")) meta.textContent = "";
     input.value = "";
     input.type = "password";
     if (eyeBtn) {
       eyeBtn.textContent = "显示";
       eyeBtn.setAttribute("aria-pressed", "false");
+      eyeBtn.setAttribute("aria-label", "显示密钥");
     }
     statusEl.textContent = "";
     input.focus();
@@ -108,6 +203,14 @@
     lockBtn.addEventListener("click", lockRoom);
   }
 
+  for (const btn of doorBtns) {
+    btn.addEventListener("click", () => openDoor(btn.dataset.secretDoor));
+  }
+
+  if (backBtn) {
+    backBtn.addEventListener("click", showDoors);
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const passphrase = input.value;
@@ -124,20 +227,13 @@
     try {
       const vault = await loadVault();
       const payload = await decryptVault(vault, passphrase);
+      const rooms = normalizeRooms(payload);
+      if (!rooms) throw new Error("INVALID_VAULT");
 
-      if (titleEl) titleEl.textContent = payload.title || "秘密房间";
-      if (updatedEl) {
-        updatedEl.textContent = payload.updatedAt ? `更新于 ${payload.updatedAt}` : "";
-        updatedEl.hidden = !payload.updatedAt;
-      }
-      bodyEl.innerHTML = payload.html || "";
-
+      decryptedRooms = rooms;
       input.value = "";
       statusEl.textContent = "";
-      gate.hidden = true;
-      contentWrap.hidden = false;
-      if (lockBtn) lockBtn.hidden = false;
-      if (badge) badge.textContent = "PRIVATE ROOM // UNLOCKED";
+      showDoors();
     } catch (err) {
       if (err && err.message === "NOT_SEALED") {
         statusEl.textContent = "房间尚未封存内容。";
@@ -153,7 +249,8 @@
   });
 
   window.addEventListener("pagehide", () => {
-    if (bodyEl) bodyEl.innerHTML = "";
+    clearContent();
+    decryptedRooms = null;
   });
 
   input.focus();
